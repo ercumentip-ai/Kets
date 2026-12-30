@@ -534,6 +534,30 @@ ercument@kets.com.tr
         var OFFLINE_CACHE_KEY = 'kets_offline_docs_v1';
         var OFFLINE_QUEUE_KEY = 'kets_offline_queue_v1';
         var OFFLINE_CUST_KEY = 'kets_offline_customers_v1';
+        var LOCAL_META_MAP_KEY = 'kets_doc_meta_map_v1';
+
+        function saveLocalDocMeta(docId, invNo, firmName, custText) {
+            try {
+                var map = JSON.parse(localStorage.getItem(LOCAL_META_MAP_KEY) || '{}');
+                var entry = { firm: firmName, cust: custText, ts: Date.now() };
+                if (docId) map['id_' + String(docId)] = entry;
+                if (invNo && invNo !== '-') map['inv_' + toUpperEN(String(invNo).trim())] = entry;
+                localStorage.setItem(LOCAL_META_MAP_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function getLocalDocMeta(doc) {
+            if (!doc) return null;
+            try {
+                var map = JSON.parse(localStorage.getItem(LOCAL_META_MAP_KEY) || '{}');
+                if (doc.id && map['id_' + String(doc.id)]) return map['id_' + String(doc.id)];
+                if (doc.invoice_no) {
+                    var k = 'inv_' + toUpperEN(String(doc.invoice_no).trim());
+                    if (map[k]) return map[k];
+                }
+            } catch (e) {}
+            return null;
+        }
 
         function el(id) { return document.getElementById(id); }
 
@@ -1040,6 +1064,21 @@ ercument@kets.com.tr
             for (var j = 0; j < detailCandidates.length; j++) {
                 if (cols.indexOf(detailCandidates[j]) !== -1) { detailCol = detailCandidates[j]; break; }
             }
+            if (!nameCol) {
+                var nonCustCols = {
+                    id: 1, created_at: 1, updated_at: 1, belge_basligi: 1, doc_title: 1,
+                    para_birimi: 1, currency: 1, invoice_no: 1, tarih: 1, invoice_date: 1,
+                    kalemler: 1, items: 1, ek_kalem_adi: 1, extra_label: 1,
+                    ek_tutar: 1, extra_amount: 1, genel_toplam: 1, grand_total: 1,
+                    sartlar: 1, terms: 1
+                };
+                for (var k = 0; k < cols.length; k++) {
+                    if (!nonCustCols[cols[k]]) {
+                        nameCol = cols[k];
+                        break;
+                    }
+                }
+            }
             if (!detailCol && nameCol) detailCol = nameCol;
             return { nameCol: nameCol, detailCol: detailCol };
         }
@@ -1188,6 +1227,7 @@ ercument@kets.com.tr
                 var uniqueSuffix = Date.now() + '_' + Math.floor(Math.random() * 100000);
                 var offlineId = currentDocId || ('offline_' + uniqueSuffix);
                 currentDocId = offlineId;
+                saveLocalDocMeta(offlineId, localPayload.invoice_no, localPayload.musteri_adi, localPayload.musteri_bilgisi);
                 var offlineRecord = Object.assign({ id: offlineId, created_at: new Date().toISOString() }, localPayload);
 
                 var cachedDocs = [];
@@ -1220,6 +1260,7 @@ ercument@kets.com.tr
                 if (res.data && res.data[0]) {
                     currentDocId = res.data[0].id;
                 }
+                saveLocalDocMeta(currentDocId, localPayload.invoice_no, localPayload.musteri_adi, localPayload.musteri_bilgisi);
                 showToast('Belge buluta kaydedildi!');
                 refreshHistoryCache();
             } catch (err) {
@@ -1315,6 +1356,8 @@ ercument@kets.com.tr
                             remainingQueue.push(entry);
                         } else {
                             syncedCount++;
+                            var newSavedId = (res.data && res.data[0] && res.data[0].id) || entry.id;
+                            saveLocalDocMeta(newSavedId, p.invoice_no, firmName, custText);
                             if (res.data && res.data[0] && String(currentDocId) === String(entry.id)) {
                                 currentDocId = res.data[0].id;
                             }
@@ -1419,6 +1462,10 @@ ercument@kets.com.tr
                 if (t._firm_name && t._firm_name !== '-') return t._firm_name;
                 if (t._cust_text) return String(t._cust_text).split('\n')[0].trim();
             }
+            var localMeta = getLocalDocMeta(doc);
+            if (localMeta && localMeta.firm && localMeta.firm !== '-') {
+                return localMeta.firm;
+            }
             var ignoreKeys = {
                 id: 1, created_at: 1, updated_at: 1, belge_basligi: 1, doc_title: 1,
                 para_birimi: 1, currency: 1, invoice_no: 1, tarih: 1, invoice_date: 1,
@@ -1477,12 +1524,13 @@ ercument@kets.com.tr
             if (!doc) return;
 
             var t = doc.sartlar || doc.terms || {};
+            var localMeta = getLocalDocMeta(doc) || {};
             currentDocId = asCopy ? null : doc.id;
             el('docTitleInput').value = doc.belge_basligi || doc.doc_title || 'PROFORMA INVOICE';
             el('currencySelect').value = doc.para_birimi || doc.currency || 'USD';
             el('invoiceNoInput').value = asCopy ? '' : (doc.invoice_no || '');
             el('invoiceDateInput').value = asCopy ? new Date().toISOString().slice(0, 10) : (doc.tarih || doc.invoice_date || new Date().toISOString().slice(0, 10));
-            var fullCustVal = doc.musteri_bilgisi || doc.customer_details || doc.musteri || doc.customer || doc.musteri_adi || doc.customer_name || doc.firma_adi || t._cust_text || t._firm_name || '';
+            var fullCustVal = doc.musteri_bilgisi || doc.customer_details || doc.musteri || doc.customer || doc.musteri_adi || doc.customer_name || doc.firma_adi || t._cust_text || t._firm_name || localMeta.cust || localMeta.firm || '';
             el('customerInput').value = fullCustVal;
             var rawItems = doc.kalemler || doc.items;
             items = Array.isArray(rawItems) && rawItems.length > 0 ? JSON.parse(JSON.stringify(rawItems)) : [{ quality: '', design: '', color: '', meters: '', price: '' }];
