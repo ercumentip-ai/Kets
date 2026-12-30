@@ -1159,7 +1159,7 @@ ercument@kets.com.tr
 
         async function smartUpsertDoc(table, docId, payloadObj) {
             var working = Object.assign({}, payloadObj);
-            for (var attempt = 0; attempt < 15; attempt++) {
+            for (var attempt = 0; attempt < 50; attempt++) {
                 var res;
                 if (docId && !String(docId).startsWith('offline_')) {
                     res = await supabaseClient.from(table).update(working).eq('id', docId).select();
