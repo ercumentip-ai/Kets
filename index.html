@@ -201,7 +201,7 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Invoice / Order No</label>
-                        <input type="text" id="invoiceNoInput" placeholder="261224-ED" class="w-full px-2.5 py-1.5 border border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 rounded-lg uppercase">
+                        <input type="text" id="invoiceNoInput" placeholder="261230-EC-01" class="w-full px-2.5 py-1.5 border border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 rounded-lg uppercase">
                     </div>
                     <div>
                         <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Tarih (Date)</label>
@@ -536,6 +536,28 @@ ercument@kets.com.tr
         var OFFLINE_CUST_KEY = 'kets_offline_customers_v1';
         var LOCAL_META_MAP_KEY = 'kets_doc_meta_map_v1';
 
+        function generateNextInvoiceNo(dateIsoStr) {
+            var iso = dateIsoStr || new Date().toISOString().slice(0, 10);
+            var parts = iso.split('-');
+            var yymmdd = parts.length === 3
+                ? (parts[0].slice(-2) + parts[1] + parts[2])
+                : new Date().toISOString().slice(2, 10).replace(/-/g, '');
+            var prefix = yymmdd + '-EC-';
+            var maxSeq = 0;
+
+            historyCache.forEach(function(doc) {
+                var inv = toUpperEN(String((doc && doc.invoice_no) || '').trim());
+                if (inv.indexOf(prefix) === 0) {
+                    var rest = inv.slice(prefix.length);
+                    var num = parseInt(rest, 10);
+                    if (!isNaN(num) && num > maxSeq) maxSeq = num;
+                }
+            });
+
+            var nextNum = String(maxSeq + 1).padStart(2, '0');
+            return prefix + nextNum;
+        }
+
         function saveLocalDocMeta(docId, invNo, firmName, custText) {
             try {
                 var map = JSON.parse(localStorage.getItem(LOCAL_META_MAP_KEY) || '{}');
@@ -840,10 +862,11 @@ ercument@kets.com.tr
 
         function resetFormToNew() {
             currentDocId = null;
+            var todayIso = new Date().toISOString().slice(0, 10);
             el('docTitleInput').value = 'PROFORMA INVOICE';
             el('currencySelect').value = 'USD';
-            el('invoiceNoInput').value = '';
-            el('invoiceDateInput').value = new Date().toISOString().slice(0, 10);
+            el('invoiceDateInput').value = todayIso;
+            el('invoiceNoInput').value = generateNextInvoiceNo(todayIso);
             el('customerSelect').value = '';
             el('customerInput').value = '';
             items = [{ quality: '', design: '', color: '', meters: '', price: '' }];
@@ -859,7 +882,7 @@ ercument@kets.com.tr
             el('termNotes').value = '';
             renderItemInputs();
             updatePreview();
-            showToast('Yeni belge hazır');
+            showToast('Yeni belge hazır (' + el('invoiceNoInput').value + ')');
         }
 
         // ==========================================
@@ -1525,11 +1548,12 @@ ercument@kets.com.tr
 
             var t = doc.sartlar || doc.terms || {};
             var localMeta = getLocalDocMeta(doc) || {};
+            var todayIso = new Date().toISOString().slice(0, 10);
             currentDocId = asCopy ? null : doc.id;
             el('docTitleInput').value = doc.belge_basligi || doc.doc_title || 'PROFORMA INVOICE';
             el('currencySelect').value = doc.para_birimi || doc.currency || 'USD';
-            el('invoiceNoInput').value = asCopy ? '' : (doc.invoice_no || '');
-            el('invoiceDateInput').value = asCopy ? new Date().toISOString().slice(0, 10) : (doc.tarih || doc.invoice_date || new Date().toISOString().slice(0, 10));
+            el('invoiceDateInput').value = asCopy ? todayIso : (doc.tarih || doc.invoice_date || todayIso);
+            el('invoiceNoInput').value = asCopy ? generateNextInvoiceNo(todayIso) : (doc.invoice_no || '');
             var fullCustVal = doc.musteri_bilgisi || doc.customer_details || doc.musteri || doc.customer || doc.musteri_adi || doc.customer_name || doc.firma_adi || t._cust_text || t._firm_name || localMeta.cust || localMeta.firm || '';
             el('customerInput').value = fullCustVal;
             var rawItems = doc.kalemler || doc.items;
@@ -1710,14 +1734,20 @@ ercument@kets.com.tr
                 applyFooterImageUI();
             }
 
-            el('invoiceDateInput').value = new Date().toISOString().slice(0, 10);
+            var initDateIso = new Date().toISOString().slice(0, 10);
+            el('invoiceDateInput').value = initDateIso;
             renderLogoPreview();
             renderItemInputs();
-            updatePreview();
             loadCustomers();
             refreshHistoryCache().then(function() {
+                if (!el('invoiceNoInput').value.trim()) {
+                    el('invoiceNoInput').value = generateNextInvoiceNo(initDateIso);
+                    updatePreview();
+                }
                 syncOfflineQueue(false);
             });
+            el('invoiceNoInput').value = generateNextInvoiceNo(initDateIso);
+            updatePreview();
 
             el('netStatusBadge').onclick = function() { syncOfflineQueue(true); };
             el('btnThemeToggle').onclick = toggleTheme;
