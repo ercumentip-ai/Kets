@@ -578,29 +578,27 @@ ercument@kets.com.tr
         var OFFLINE_CUST_KEY = 'kets_offline_customers_v1';
         var LOCAL_META_MAP_KEY = 'kets_doc_meta_map_v1';
 
-        // PIN KİLİDİ DEĞİŞKENLERİ
-        var KETS_PIN_KEY = 'kets_app_pin_v1';
-        var KETS_TRUSTED_KEY = 'kets_device_trusted_v1';
+        // PIN KİLİDİ DEĞİŞKENLERİ (SABİT VARSAYILAN: 1453)
+        var DEFAULT_KETS_PIN = '1453';
+        var KETS_PIN_KEY = 'kets_app_pin_v2';
+        var KETS_TRUSTED_KEY = 'kets_device_trusted_v2';
         var ketsEnteredPin = '';
         var ketsPinSetupStep = 0;
         var ketsTempPin = '';
 
+        function getActiveKetsPin() {
+            return localStorage.getItem(KETS_PIN_KEY) || DEFAULT_KETS_PIN;
+        }
+
         function initKetsPin() {
-            var savedPin = localStorage.getItem(KETS_PIN_KEY);
             var isTrusted = localStorage.getItem(KETS_TRUSTED_KEY) === '1';
-            if (savedPin && isTrusted) {
+            if (isTrusted) {
                 el('ketsPinScreen').classList.add('hidden');
                 return;
             }
-            if (!savedPin) {
-                ketsPinSetupStep = 1;
-                el('ketsPinTitle').textContent = 'Yeni PIN Belirle';
-                el('ketsPinSubtitle').textContent = 'Uygulama güvenliği için 4 haneli şifre oluşturun';
-            } else {
-                ketsPinSetupStep = 0;
-                el('ketsPinTitle').textContent = 'Kets Proforma';
-                el('ketsPinSubtitle').textContent = 'Devam etmek için 4 haneli PIN kodunu girin';
-            }
+            ketsPinSetupStep = 0;
+            el('ketsPinTitle').textContent = 'Kets Proforma';
+            el('ketsPinSubtitle').textContent = 'Devam etmek için 4 haneli PIN kodunu girin';
         }
 
         function pressKetsPin(digit) {
@@ -636,7 +634,7 @@ ercument@kets.com.tr
         }
 
         function evaluateKetsPin() {
-            var savedPin = localStorage.getItem(KETS_PIN_KEY);
+            var activePin = getActiveKetsPin();
             if (ketsPinSetupStep === 1) {
                 ketsTempPin = ketsEnteredPin;
                 ketsEnteredPin = '';
@@ -648,7 +646,7 @@ ercument@kets.com.tr
                 if (ketsEnteredPin === ketsTempPin) {
                     localStorage.setItem(KETS_PIN_KEY, ketsEnteredPin);
                     unlockKetsApp();
-                    showToast('PIN şifreniz kaydedildi');
+                    showToast('Yeni PIN şifreniz kaydedildi');
                 } else {
                     updateKetsPinDots(true);
                     showToast('Şifreler eşleşmedi, baştan deneyin', true);
@@ -661,7 +659,7 @@ ercument@kets.com.tr
                     }, 500);
                 }
             } else {
-                if (ketsEnteredPin === savedPin) {
+                if (ketsEnteredPin === activePin) {
                     unlockKetsApp();
                 } else {
                     updateKetsPinDots(true);
