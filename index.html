@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
     
     <!-- iOS Web App / Ana Ekrana Ekle Ayarları -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -145,6 +146,42 @@
 </head>
 <body class="text-zinc-800 dark:text-zinc-100">
 
+    <!-- PIN KİLİDİ EKRANI -->
+    <div id="ketsPinScreen" class="fixed inset-0 bg-zinc-950 text-white z-50 flex flex-col items-center justify-center p-6" style="padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);">
+        <div class="w-full max-w-xs text-center">
+            <div class="w-16 h-16 bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">🔒</div>
+            <h1 id="ketsPinTitle" class="text-2xl font-bold mb-1.5">Kets Proforma</h1>
+            <p id="ketsPinSubtitle" class="text-zinc-400 text-sm mb-6">Devam etmek için 4 haneli PIN kodunu girin</p>
+            
+            <div class="flex justify-center gap-3.5 mb-6" id="ketsPinDots">
+                <div class="w-4 h-4 rounded-full border-2 border-zinc-600"></div>
+                <div class="w-4 h-4 rounded-full border-2 border-zinc-600"></div>
+                <div class="w-4 h-4 rounded-full border-2 border-zinc-600"></div>
+                <div class="w-4 h-4 rounded-full border-2 border-zinc-600"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-[260px] mx-auto mb-5">
+                <button type="button" onclick="pressKetsPin('1')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">1</button>
+                <button type="button" onclick="pressKetsPin('2')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">2</button>
+                <button type="button" onclick="pressKetsPin('3')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">3</button>
+                <button type="button" onclick="pressKetsPin('4')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">4</button>
+                <button type="button" onclick="pressKetsPin('5')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">5</button>
+                <button type="button" onclick="pressKetsPin('6')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">6</button>
+                <button type="button" onclick="pressKetsPin('7')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">7</button>
+                <button type="button" onclick="pressKetsPin('8')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">8</button>
+                <button type="button" onclick="pressKetsPin('9')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">9</button>
+                <button type="button" onclick="clearKetsPin()" class="h-14 rounded-xl text-xs text-zinc-400 active:text-white">Temizle</button>
+                <button type="button" onclick="pressKetsPin('0')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">0</button>
+                <button type="button" onclick="deleteKetsPin()" class="h-14 rounded-xl bg-zinc-900/60 border border-zinc-800 active:bg-zinc-800 text-lg">⌫</button>
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer select-none">
+                <input type="checkbox" id="ketsRememberDevice" checked class="rounded border-zinc-700 accent-amber-500">
+                <span>Bu cihazı hatırla (tekrar sorma)</span>
+            </label>
+        </div>
+    </div>
+
     <div id="topHeaderBar" class="sticky top-0 z-30 bg-zinc-900 dark:bg-black text-white px-3 shadow-md border-b border-transparent dark:border-zinc-800">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -155,6 +192,7 @@
                 </button>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" id="btnLockApp" title="Kilitle / PIN Değiştir" class="px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-lg text-xs sm:text-sm font-medium">🔒</button>
                 <button type="button" id="btnThemeToggle" title="Gece / Gündüz Modu" class="px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-lg text-xs sm:text-sm font-medium">🌙</button>
                 <button type="button" id="btnHistory" class="px-2.5 py-1.5 bg-zinc-700 hover:bg-zinc-600 rounded-lg text-xs sm:text-sm font-medium">📂 Geçmiş</button>
                 <button type="button" id="btnSave" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-xs sm:text-sm font-semibold">💾 Kaydet</button>
@@ -227,6 +265,10 @@ Fatih / İstanbul / Türkiye
 ERCUMENT CİHANGİR
 ercument@kets.com.tr
 00905305227547</textarea>
+                    </div>
+                    <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">Uygulama PIN Şifresi</span>
+                        <button type="button" id="btnChangePin" class="text-xs text-amber-600 dark:text-amber-400 font-semibold hover:underline">PIN Değiştir</button>
                     </div>
                 </div>
             </div>
@@ -535,6 +577,135 @@ ercument@kets.com.tr
         var OFFLINE_QUEUE_KEY = 'kets_offline_queue_v1';
         var OFFLINE_CUST_KEY = 'kets_offline_customers_v1';
         var LOCAL_META_MAP_KEY = 'kets_doc_meta_map_v1';
+
+        // PIN KİLİDİ DEĞİŞKENLERİ
+        var KETS_PIN_KEY = 'kets_app_pin_v1';
+        var KETS_TRUSTED_KEY = 'kets_device_trusted_v1';
+        var ketsEnteredPin = '';
+        var ketsPinSetupStep = 0;
+        var ketsTempPin = '';
+
+        function initKetsPin() {
+            var savedPin = localStorage.getItem(KETS_PIN_KEY);
+            var isTrusted = localStorage.getItem(KETS_TRUSTED_KEY) === '1';
+            if (savedPin && isTrusted) {
+                el('ketsPinScreen').classList.add('hidden');
+                return;
+            }
+            if (!savedPin) {
+                ketsPinSetupStep = 1;
+                el('ketsPinTitle').textContent = 'Yeni PIN Belirle';
+                el('ketsPinSubtitle').textContent = 'Uygulama güvenliği için 4 haneli şifre oluşturun';
+            } else {
+                ketsPinSetupStep = 0;
+                el('ketsPinTitle').textContent = 'Kets Proforma';
+                el('ketsPinSubtitle').textContent = 'Devam etmek için 4 haneli PIN kodunu girin';
+            }
+        }
+
+        function pressKetsPin(digit) {
+            if (ketsEnteredPin.length >= 4) return;
+            ketsEnteredPin += digit;
+            updateKetsPinDots();
+            if (ketsEnteredPin.length === 4) {
+                setTimeout(evaluateKetsPin, 140);
+            }
+        }
+
+        function deleteKetsPin() {
+            ketsEnteredPin = ketsEnteredPin.slice(0, -1);
+            updateKetsPinDots();
+        }
+
+        function clearKetsPin() {
+            ketsEnteredPin = '';
+            updateKetsPinDots();
+        }
+
+        function updateKetsPinDots(isError) {
+            var dots = el('ketsPinDots').children;
+            for (var i = 0; i < 4; i++) {
+                if (isError) {
+                    dots[i].className = 'w-4 h-4 rounded-full bg-rose-500 border-2 border-rose-500 transition';
+                } else if (i < ketsEnteredPin.length) {
+                    dots[i].className = 'w-4 h-4 rounded-full bg-amber-400 border-2 border-amber-400 transition';
+                } else {
+                    dots[i].className = 'w-4 h-4 rounded-full border-2 border-zinc-600 transition';
+                }
+            }
+        }
+
+        function evaluateKetsPin() {
+            var savedPin = localStorage.getItem(KETS_PIN_KEY);
+            if (ketsPinSetupStep === 1) {
+                ketsTempPin = ketsEnteredPin;
+                ketsEnteredPin = '';
+                ketsPinSetupStep = 2;
+                updateKetsPinDots();
+                el('ketsPinTitle').textContent = 'PIN Doğrula';
+                el('ketsPinSubtitle').textContent = 'Belirlediğiniz 4 haneli şifreyi tekrar girin';
+            } else if (ketsPinSetupStep === 2) {
+                if (ketsEnteredPin === ketsTempPin) {
+                    localStorage.setItem(KETS_PIN_KEY, ketsEnteredPin);
+                    unlockKetsApp();
+                    showToast('PIN şifreniz kaydedildi');
+                } else {
+                    updateKetsPinDots(true);
+                    showToast('Şifreler eşleşmedi, baştan deneyin', true);
+                    setTimeout(function() {
+                        ketsEnteredPin = '';
+                        ketsPinSetupStep = 1;
+                        updateKetsPinDots();
+                        el('ketsPinTitle').textContent = 'Yeni PIN Belirle';
+                        el('ketsPinSubtitle').textContent = '4 haneli yeni şifrenizi girin';
+                    }, 500);
+                }
+            } else {
+                if (ketsEnteredPin === savedPin) {
+                    unlockKetsApp();
+                } else {
+                    updateKetsPinDots(true);
+                    showToast('Hatalı PIN!', true);
+                    setTimeout(function() {
+                        ketsEnteredPin = '';
+                        updateKetsPinDots();
+                    }, 450);
+                }
+            }
+        }
+
+        function unlockKetsApp() {
+            ketsEnteredPin = '';
+            ketsPinSetupStep = 0;
+            updateKetsPinDots();
+            if (el('ketsRememberDevice').checked) {
+                localStorage.setItem(KETS_TRUSTED_KEY, '1');
+            } else {
+                localStorage.removeItem(KETS_TRUSTED_KEY);
+            }
+            el('ketsPinScreen').classList.add('hidden');
+        }
+
+        function lockKetsAppNow() {
+            localStorage.removeItem(KETS_TRUSTED_KEY);
+            ketsEnteredPin = '';
+            ketsPinSetupStep = 0;
+            updateKetsPinDots();
+            el('ketsPinTitle').textContent = 'Kets Proforma';
+            el('ketsPinSubtitle').textContent = 'Devam etmek için 4 haneli PIN kodunu girin';
+            el('ketsPinScreen').classList.remove('hidden');
+        }
+
+        function startChangeKetsPin() {
+            localStorage.removeItem(KETS_TRUSTED_KEY);
+            ketsEnteredPin = '';
+            ketsPinSetupStep = 1;
+            ketsTempPin = '';
+            updateKetsPinDots();
+            el('ketsPinTitle').textContent = 'Yeni PIN Belirle';
+            el('ketsPinSubtitle').textContent = '4 haneli yeni şifrenizi girin';
+            el('ketsPinScreen').classList.remove('hidden');
+        }
 
         function generateNextInvoiceNo(dateIsoStr) {
             var iso = dateIsoStr || new Date().toISOString().slice(0, 10);
@@ -1205,17 +1376,6 @@ ercument@kets.com.tr
             return { table: 'proformalar', english: false };
         }
 
-        function filterPayloadByKnownCols(payload) {
-            if (!window._ketsDocCols || window._ketsDocCols.length === 0) return payload;
-            var filtered = {};
-            Object.keys(payload).forEach(function(k) {
-                if (window._ketsDocCols.indexOf(k) !== -1) {
-                    filtered[k] = payload[k];
-                }
-            });
-            return Object.keys(filtered).length > 0 ? filtered : payload;
-        }
-
         async function smartUpsertDoc(table, docId, payloadObj) {
             var working = Object.assign({}, payloadObj);
             for (var attempt = 0; attempt < 50; attempt++) {
@@ -1714,6 +1874,7 @@ ercument@kets.com.tr
         // BAŞLATMA VE OLAY DİNLEYİCİLERİ
         // ==========================================
         window.addEventListener('DOMContentLoaded', function() {
+            initKetsPin();
             updateThemeButtonIcon();
             updateNetworkStatusUI();
 
@@ -1749,6 +1910,8 @@ ercument@kets.com.tr
             el('invoiceNoInput').value = generateNextInvoiceNo(initDateIso);
             updatePreview();
 
+            el('btnLockApp').onclick = lockKetsAppNow;
+            el('btnChangePin').onclick = startChangeKetsPin;
             el('netStatusBadge').onclick = function() { syncOfflineQueue(true); };
             el('btnThemeToggle').onclick = toggleTheme;
             el('btnNew').onclick = resetFormToNew;
