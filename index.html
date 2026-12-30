@@ -1060,7 +1060,9 @@ ercument@kets.com.tr
                 shipment: el('termShipment').value,
                 dispatch: el('termDispatch').value,
                 tolerance: el('termTolerance').value,
-                notes: el('termNotes').value
+                notes: el('termNotes').value,
+                _firm_name: firmName,
+                _cust_text: custText
             };
 
             var base = useEnglishCols ? {
@@ -1073,6 +1075,8 @@ ercument@kets.com.tr
                 firma_adi: firmName,
                 musteri: firmName,
                 customer: firmName,
+                alici: firmName,
+                musteri_unvani: firmName,
                 customer_details: custText,
                 musteri_bilgisi: custText,
                 items: items,
@@ -1090,6 +1094,8 @@ ercument@kets.com.tr
                 firma_adi: firmName,
                 musteri: firmName,
                 customer: firmName,
+                alici: firmName,
+                musteri_unvani: firmName,
                 musteri_bilgisi: custText,
                 customer_details: custText,
                 kalemler: items,
@@ -1098,15 +1104,6 @@ ercument@kets.com.tr
                 genel_toplam: subtotal + extraAmt,
                 sartlar: termsObj
             };
-
-            if (base.sartlar && typeof base.sartlar === 'object') {
-                base.sartlar._firm_name = firmName;
-                base.sartlar._cust_text = custText;
-            }
-            if (base.terms && typeof base.terms === 'object') {
-                base.terms._firm_name = firmName;
-                base.terms._cust_text = custText;
-            }
 
             var detected = findRealCustomerCols(window._ketsDocCols);
             if (detected.nameCol) base[detected.nameCol] = firmName;
@@ -1188,7 +1185,8 @@ ercument@kets.com.tr
             var localPayload = buildCurrentPayload(false);
 
             if (!navigator.onLine || !supabaseClient) {
-                var offlineId = currentDocId || ('offline_' + Date.now());
+                var uniqueSuffix = Date.now() + '_' + Math.floor(Math.random() * 100000);
+                var offlineId = currentDocId || ('offline_' + uniqueSuffix);
                 currentDocId = offlineId;
                 var offlineRecord = Object.assign({ id: offlineId, created_at: new Date().toISOString() }, localPayload);
 
@@ -1210,13 +1208,13 @@ ercument@kets.com.tr
                 updateNetworkStatusUI();
                 btn.disabled = false;
                 btn.textContent = '💾 Kaydet';
-                showToast('Çevrimdışı kaydedildi (İnternet gelince buluta aktarılacak)');
+                showToast('Çevrimdışı kaydedildi (' + (localPayload.musteri_adi || 'Belge') + ')');
                 return;
             }
 
             try {
                 var info = await resolveDocTableInfo();
-                var dbPayload = filterPayloadByKnownCols(buildCurrentPayload(info.english));
+                var dbPayload = buildCurrentPayload(info.english);
                 var res = await smartUpsertDoc(info.table, currentDocId, dbPayload);
                 if (res.error) throw res.error;
                 if (res.data && res.data[0]) {
@@ -1260,7 +1258,11 @@ ercument@kets.com.tr
                     var entry = queue[i];
                     var p = entry.payload || {};
                     var custText = p.musteri_bilgisi || p.customer_details || '';
-                    var firmName = p.musteri_adi || p.customer_name || (custText.split('\n')[0] || '').trim() || '-';
+                    var firmName = p.musteri_adi || p.customer_name || p.firma_adi || (custText.split('\n')[0] || '').trim() || '-';
+                    var termsData = Object.assign({}, p.sartlar || p.terms || {}, {
+                        _firm_name: firmName,
+                        _cust_text: custText
+                    });
                     var rawDbPayload = info.english ? {
                         doc_title: p.belge_basligi || p.doc_title || 'PROFORMA INVOICE',
                         currency: p.para_birimi || p.currency || 'USD',
@@ -1269,13 +1271,17 @@ ercument@kets.com.tr
                         customer_name: firmName,
                         musteri_adi: firmName,
                         firma_adi: firmName,
+                        musteri: firmName,
+                        customer: firmName,
+                        alici: firmName,
+                        musteri_unvani: firmName,
                         customer_details: custText,
                         musteri_bilgisi: custText,
                         items: p.kalemler || p.items || [],
                         extra_label: p.ek_kalem_adi || p.extra_label || '',
                         extra_amount: p.ek_tutar !== undefined ? p.ek_tutar : (p.extra_amount || 0),
                         grand_total: p.genel_toplam !== undefined ? p.genel_toplam : (p.grand_total || 0),
-                        terms: p.sartlar || p.terms || {}
+                        terms: termsData
                     } : {
                         belge_basligi: p.belge_basligi || p.doc_title || 'PROFORMA INVOICE',
                         para_birimi: p.para_birimi || p.currency || 'USD',
@@ -1284,13 +1290,17 @@ ercument@kets.com.tr
                         musteri_adi: firmName,
                         customer_name: firmName,
                         firma_adi: firmName,
+                        musteri: firmName,
+                        customer: firmName,
+                        alici: firmName,
+                        musteri_unvani: firmName,
                         musteri_bilgisi: custText,
                         customer_details: custText,
                         kalemler: p.kalemler || p.items || [],
                         ek_kalem_adi: p.ek_kalem_adi || p.extra_label || '',
                         ek_tutar: p.ek_tutar !== undefined ? p.ek_tutar : (p.extra_amount || 0),
                         genel_toplam: p.genel_toplam !== undefined ? p.genel_toplam : (p.grand_total || 0),
-                        sartlar: p.sartlar || p.terms || {}
+                        sartlar: termsData
                     };
 
                     var detected = findRealCustomerCols(window._ketsDocCols);
@@ -1298,9 +1308,8 @@ ercument@kets.com.tr
                     if (detected.detailCol && detected.detailCol !== detected.nameCol) rawDbPayload[detected.detailCol] = custText;
                     if (detected.detailCol && detected.detailCol === detected.nameCol && custText) rawDbPayload[detected.nameCol] = custText;
 
-                    var dbPayload = filterPayloadByKnownCols(rawDbPayload);
                     try {
-                        var res = await smartUpsertDoc(info.table, entry.id, dbPayload);
+                        var res = await smartUpsertDoc(info.table, entry.id, rawDbPayload);
                         if (res.error) {
                             lastErrMsg = res.error.message || 'Sunucu hatası';
                             remainingQueue.push(entry);
@@ -1394,18 +1403,35 @@ ercument@kets.com.tr
             if (!doc) return '-';
             var priorityKeys = [
                 'musteri_adi', 'customer_name', 'firma_adi', 'musteri', 'customer',
-                'alici', 'client_name', 'company', 'musteri_bilgisi', 'customer_details'
+                'alici', 'musteri_unvani', 'client_name', 'company', 'musteri_bilgisi', 'customer_details'
             ];
             for (var i = 0; i < priorityKeys.length; i++) {
                 var val = doc[priorityKeys[i]];
-                if (val && typeof val === 'string' && val.trim() && val.trim() !== 'FIRMA' && val.trim() !== 'MÜŞTERİ') {
+                if (val && typeof val === 'string' && val.trim() && val.trim() !== 'FIRMA' && val.trim() !== 'MÜŞTERİ' && val.trim() !== '-') {
                     return val.split('\n')[0].trim();
                 }
             }
             var t = doc.sartlar || doc.terms;
+            if (typeof t === 'string') {
+                try { t = JSON.parse(t); } catch (e) {}
+            }
             if (t && typeof t === 'object') {
                 if (t._firm_name && t._firm_name !== '-') return t._firm_name;
                 if (t._cust_text) return String(t._cust_text).split('\n')[0].trim();
+            }
+            var ignoreKeys = {
+                id: 1, created_at: 1, updated_at: 1, belge_basligi: 1, doc_title: 1,
+                para_birimi: 1, currency: 1, invoice_no: 1, tarih: 1, invoice_date: 1,
+                ek_kalem_adi: 1, extra_label: 1
+            };
+            var allKeys = Object.keys(doc);
+            for (var k = 0; k < allKeys.length; k++) {
+                var key = allKeys[k];
+                if (ignoreKeys[key]) continue;
+                var v = doc[key];
+                if (v && typeof v === 'string' && v.trim() && v.trim() !== '-' && v.trim() !== doc.invoice_no) {
+                    return v.split('\n')[0].trim();
+                }
             }
             return '-';
         }
