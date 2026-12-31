@@ -1412,18 +1412,82 @@ ercument@kets.com.tr
         function handleCustomerExcel(file) {
             if (!file) return;
             var reader = new FileReader();
-            reader.onload = function(e) {
-                var wb = XLSX.read(e.target.result, { type: 'array' });
-                var sheet = wb.Sheets[wb.SheetNames[0]];
-                var rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-                var lines = [];
-                for (var r = 0; r < rows.length; r++) {
-                    var rowText = rows[r].filter(function(c) { return c !== undefined && c !== null && String(c).trim() !== ''; }).join(' ');
-                    if (rowText.trim()) lines.push(rowText.trim().toUpperCase());
-                }
-                if (lines.length > 0) {
-                    document.getElementById('customerInput').value = lines.join('\n');
-                    updatePreview();
+            reader.onload = async function(e) {
+                try {
+                    var wb = XLSX.read(e.target.result, { type: 'array' });
+                    var sheet = wb.Sheets[wb.SheetNames[0]];
+                    var rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                    var validRows = [];
+                    for (var r = 0; r < rows.length; r++) {
+                        if (!rows[r]) continue;
+                        var cells = rows[r]
+                            .map(function(c) { return c !== undefined && c !== null ? String(c).trim() : ''; })
+                            .filter(function(c) { return c !== ''; });
+                        if (cells.length > 0) validRows.push(cells);
+                    }
+                    if (validRows.length === 0) {
+                        showToast('Excel dosyasında veri bulunamadı.', true);
+                        return;
+                    }
+
+                    // Başlık satırı varsa (FİRMA, CUSTOMER, NAME, ÜNVAN vb.) atla
+                    var firstCellUpper = validRows[0][0].toUpperCase();
+                    if (validRows.length > 1 && /^(FİRMA|FIRMA|MÜŞTERİ|MUSTERI|CUSTOMER|COMPANY|NAME|ÜNVAN|UNVAN)/.test(firstCellUpper)) {
+                        validRows.shift();
+                    }
+
+                    // Tek satırsa doğrudan kutuya yaz
+                    if (validRows.length === 1) {
+                        var singleText = validRows[0].join('\n').toUpperCase();
+                        document.getElementById('customerInput').value = singleText;
+                        updatePreview();
+                        showToast('Müşteri bilgisi aktarıldı');
+                        return;
+                    }
+
+                    // Birden fazla müşteri satırı varsa her satırı ayrı müşteri olarak rehbere ekle
+                    var existingNames = {};
+                    for (var k = 0; k < customersList.length; k++) {
+                        existingNames[(customersList[k].firma_adi || '').toUpperCase().trim()] = true;
+                    }
+
+                    var newRecords = [];
+                    for (var i = 0; i < validRows.length; i++) {
+                        var rowCells = validRows[i];
+                        var firmaAdi = rowCells[0].toUpperCase().trim();
+                        if (!firmaAdi || existingNames[firmaAdi]) continue;
+                        existingNames[firmaAdi] = true;
+                        var tamBilgi = rowCells.join('\n').toUpperCase();
+                        newRecords.push({ firma_adi: firmaAdi, tam_bilgi: tamBilgi });
+                    }
+
+                    if (newRecords.length === 0) {
+                        showToast('Listedeki tüm müşteriler zaten rehberde mevcut.');
+                        return;
+                    }
+
+                    for (var j = 0; j < newRecords.length; j++) {
+                        customersList.push({
+                            id: 'local_cust_' + Date.now() + '_' + j,
+                            firma_adi: newRecords[j].firma_adi,
+                            tam_bilgi: newRecords[j].tam_bilgi
+                        });
+                    }
+                    customersList.sort(function(a, b) {
+                        return (a.firma_adi || '').localeCompare(b.firma_adi || '', 'tr');
+                    });
+                    try { localStorage.setItem(OFFLINE_CUST_KEY, JSON.stringify(customersList)); } catch (err) {}
+                    renderCustomerDropdown();
+
+                    if (supabaseClient && navigator.onLine) {
+                        var res = await supabaseClient.from('kets_musteriler').insert(newRecords).select();
+                        if (!res.error) {
+                            await loadCustomers();
+                        }
+                    }
+                    showToast('✅ ' + newRecords.length + ' müşteri rehbere eklendi!');
+                } catch (err) {
+                    showToast('Excel okuma hatası: ' + err.message, true);
                 }
             };
             reader.readAsArrayBuffer(file);
