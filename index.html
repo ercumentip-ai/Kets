@@ -147,7 +147,7 @@
 <body class="text-zinc-800 dark:text-zinc-100">
 
     <!-- PIN KİLİDİ EKRANI -->
-    <div id="ketsPinScreen" class="fixed inset-0 bg-zinc-950 text-white z-50 flex flex-col items-center justify-center p-6" style="padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);">
+    <div id="ketsPinScreen" style="position:fixed;inset:0;background:#09090b;color:#ffffff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;touch-action:manipulation;">
         <div class="w-full max-w-xs text-center">
             <div class="w-16 h-16 bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">🔒</div>
             <h1 id="ketsPinTitle" class="text-2xl font-bold mb-1.5">Kets Proforma</h1>
@@ -160,19 +160,19 @@
                 <div class="w-4 h-4 rounded-full border-2 border-zinc-600"></div>
             </div>
 
-            <div class="grid grid-cols-3 gap-3 max-w-[260px] mx-auto mb-5">
-                <button type="button" onclick="pressKetsPin('1')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">1</button>
-                <button type="button" onclick="pressKetsPin('2')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">2</button>
-                <button type="button" onclick="pressKetsPin('3')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">3</button>
-                <button type="button" onclick="pressKetsPin('4')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">4</button>
-                <button type="button" onclick="pressKetsPin('5')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">5</button>
-                <button type="button" onclick="pressKetsPin('6')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">6</button>
-                <button type="button" onclick="pressKetsPin('7')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">7</button>
-                <button type="button" onclick="pressKetsPin('8')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">8</button>
-                <button type="button" onclick="pressKetsPin('9')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">9</button>
-                <button type="button" onclick="clearKetsPin()" class="h-14 rounded-xl text-xs text-zinc-400 active:text-white">Temizle</button>
-                <button type="button" onclick="pressKetsPin('0')" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-800 text-xl font-semibold">0</button>
-                <button type="button" onclick="deleteKetsPin()" class="h-14 rounded-xl bg-zinc-900/60 border border-zinc-800 active:bg-zinc-800 text-lg">⌫</button>
+            <div id="ketsKeypadGrid" class="grid grid-cols-3 gap-3 max-w-[260px] mx-auto mb-5">
+                <button type="button" data-pin-key="1" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">1</button>
+                <button type="button" data-pin-key="2" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">2</button>
+                <button type="button" data-pin-key="3" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">3</button>
+                <button type="button" data-pin-key="4" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">4</button>
+                <button type="button" data-pin-key="5" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">5</button>
+                <button type="button" data-pin-key="6" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">6</button>
+                <button type="button" data-pin-key="7" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">7</button>
+                <button type="button" data-pin-key="8" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">8</button>
+                <button type="button" data-pin-key="9" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">9</button>
+                <button type="button" data-pin-action="clear" class="h-14 rounded-xl text-xs text-zinc-400 active:text-white">Temizle</button>
+                <button type="button" data-pin-key="0" class="h-14 rounded-xl bg-zinc-900 border border-zinc-800 active:bg-zinc-700 text-xl font-semibold">0</button>
+                <button type="button" data-pin-action="delete" class="h-14 rounded-xl bg-zinc-900/60 border border-zinc-800 active:bg-zinc-700 text-lg">⌫</button>
             </div>
 
             <label class="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer select-none">
@@ -559,15 +559,15 @@ ercument@kets.com.tr
 
         var DEFAULT_COMPANY_ADDRESS = "Kets Tekstil Turizm Ticaret A.Ş.\nUnkapanı, İMÇ. 1. Blok No: 1252, 34134\nFatih / İstanbul / Türkiye\n\nERCUMENT CİHANGİR\nercument@kets.com.tr\n00905305227547";
 
-        var DEFAULT_KETS_LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="153" height="50" viewBox="0 0 360 118" style="width:153px;height:50px;display:block;overflow:visible;" aria-label="fabrics Kets®">' +
-            '<text transform="translate(22, 112) rotate(-90)" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="25" letter-spacing="1.2" fill="#000000">fabrics</text>' +
-            '<polygon points="34,4 54,4 54,49 101,4 128,4 75,54 134,113 105,113 61,68 54,75 54,113 34,113" fill="#000000"/>' +
-            '<path d="M168,32 C196,32 212,51 212,77 L212,81 L145,81 C147,94 156,101 170,101 C180,101 187,96 190,90 L210,90 C205,106 190,115 169,115 C141,115 124,97 124,73 C124,49 141,32 168,32 Z M145,67 L191,67 C189,54 181,46 168,46 C155,46 147,54 145,67 Z" fill="#000000"/>' +
-            '<path d="M226,12 L246,12 L246,34 L263,34 L263,49 L246,49 L246,91 C246,97 249,100 256,100 L263,100 L263,114 L251,114 C233,114 226,107 226,91 L226,49 L214,49 L214,34 L226,34 Z" fill="#000000"/>' +
-            '<path d="M303,32 C326,32 339,43 341,58 L322,58 C320,50 314,46 303,46 C293,46 287,50 287,56 C287,62 293,64 307,67 C328,71 343,76 343,91 C343,106 328,115 305,115 C280,115 266,104 265,88 L284,88 C286,97 293,101 306,101 C317,101 323,97 323,91 C323,85 317,83 302,80 C282,76 268,71 268,56 C268,41 282,32 303,32 Z" fill="#000000"/>' +
-            '<g transform="translate(345, 22)">' +
-                '<circle cx="0" cy="0" r="10.5" fill="none" stroke="#000000" stroke-width="2"/>' +
-                '<text x="0" y="3.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="12" fill="#000000">R</text>' +
+        var DEFAULT_KETS_LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="166" height="58" viewBox="0 0 364 128" style="width:166px;height:58px;display:block;overflow:visible;" aria-label="fabrics Kets®">' +
+            '<text transform="translate(21, 124) rotate(-90)" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="25.5" letter-spacing="1.6" fill="#000000">fabrics</text>' +
+            '<path d="M36,4 H60 V54 L106,4 H137 L84,59 L142,124 H110 L60,67 V124 H36 Z" fill="#000000"/>' +
+            '<path fill-rule="evenodd" d="M174,34 C198,34 214,51 214,79 V86 H156 C158,100 166,107 178,107 C187,107 192,103 195,97 H214 C210,115 196,126 177,126 C151,126 135,107 135,80 C135,52 151,34 174,34 Z M156,70 H193 C192,58 185,51 175,51 C164,51 158,58 156,70 Z" fill="#000000"/>' +
+            '<path d="M232,12 H253 V36 H268 V53 H253 V97 C253,104 256,107 263,107 H268 V124 H257 C239,124 232,117 232,99 V53 H219 V36 H232 Z" fill="#000000"/>' +
+            '<path d="M308,34 C329,34 342,44 343,62 H323 C322,54 316,50 307,50 C298,50 293,54 293,60 C293,66 299,68 313,71 C333,75 345,82 345,98 C345,116 330,126 307,126 C284,126 270,115 269,96 H290 C291,105 297,110 308,110 C318,110 324,106 324,100 C324,93 318,91 303,88 C284,84 273,77 273,61 C273,44 287,34 308,34 Z" fill="#000000"/>' +
+            '<g transform="translate(349, 34)">' +
+                '<circle cx="0" cy="0" r="10.5" fill="none" stroke="#000000" stroke-width="2.2"/>' +
+                '<text x="0" y="4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="12.5" fill="#000000">R</text>' +
             '</g>' +
         '</svg>';
 
@@ -587,174 +587,1418 @@ ercument@kets.com.tr
         var OFFLINE_CUST_KEY = 'kets_offline_customers_v1';
         var LOCAL_META_MAP_KEY = 'kets_doc_meta_map_v1';
         var DAILY_SEQ_KEY = 'kets_daily_seq_v1';
-// ... existing code ... -->
-        function startChangeKetsPin() {
+        var KETS_PIN_KEY = 'kets_app_pin_v1';
+        var KETS_TRUSTED_KEY = 'kets_trusted_device_v1';
+        var DEFAULT_KETS_PIN = '1453';
+
+        var ketsEnteredPin = '';
+        var ketsPinSetupStep = 0;
+        var ketsTempPin = '';
+        var lastPinTapTime = 0;
+
+        function getActiveKetsPin() {
+            return localStorage.getItem(KETS_PIN_KEY) || DEFAULT_KETS_PIN;
+        }
+
+        function updateKetsPinDots() {
+            var dotsWrap = document.getElementById('ketsPinDots');
+            if (!dotsWrap) return;
+            var dots = dotsWrap.children;
+            for (var i = 0; i < 4; i++) {
+                dots[i].className = i < ketsEnteredPin.length
+                    ? 'w-4 h-4 rounded-full bg-amber-400 border-2 border-amber-400 transition'
+                    : 'w-4 h-4 rounded-full border-2 border-zinc-600 transition';
+            }
+        }
+
+        function pressKetsPin(num) {
+            if (ketsEnteredPin.length >= 4) return;
+            ketsEnteredPin += String(num);
+            updateKetsPinDots();
+            if (ketsEnteredPin.length === 4) {
+                setTimeout(handleKetsPinComplete, 120);
+            }
+        }
+
+        function deleteKetsPin() {
+            ketsEnteredPin = ketsEnteredPin.slice(0, -1);
+            updateKetsPinDots();
+        }
+
+        function clearKetsPin() {
+            ketsEnteredPin = '';
+            updateKetsPinDots();
+        }
+
+        function handleKetsPinComplete() {
+            var screen = document.getElementById('ketsPinScreen');
+            var title = document.getElementById('ketsPinTitle');
+            var subtitle = document.getElementById('ketsPinSubtitle');
+            var remember = document.getElementById('ketsRememberDevice') && document.getElementById('ketsRememberDevice').checked;
+
+            if (ketsPinSetupStep === 1) {
+                ketsTempPin = ketsEnteredPin;
+                ketsEnteredPin = '';
+                ketsPinSetupStep = 2;
+                updateKetsPinDots();
+                title.textContent = 'Yeni PIN Doğrula';
+                subtitle.textContent = 'Yeni şifrenizi tekrar girin';
+                return;
+            }
+
+            if (ketsPinSetupStep === 2) {
+                if (ketsEnteredPin === ketsTempPin) {
+                    localStorage.setItem(KETS_PIN_KEY, ketsEnteredPin);
+                    if (remember) localStorage.setItem(KETS_TRUSTED_KEY, '1');
+                    ketsEnteredPin = '';
+                    ketsPinSetupStep = 0;
+                    updateKetsPinDots();
+                    screen.style.display = 'none';
+                    if (typeof showToast === 'function') showToast('Yeni PIN kaydedildi');
+                } else {
+                    if (typeof showToast === 'function') showToast('Şifreler eşleşmedi, tekrar deneyin', true);
+                    ketsEnteredPin = '';
+                    ketsPinSetupStep = 1;
+                    updateKetsPinDots();
+                    title.textContent = 'Yeni PIN Belirle';
+                    subtitle.textContent = '4 haneli yeni şifrenizi girin';
+                }
+                return;
+            }
+
+            if (ketsEnteredPin === getActiveKetsPin()) {
+                if (remember) localStorage.setItem(KETS_TRUSTED_KEY, '1');
+                ketsEnteredPin = '';
+                updateKetsPinDots();
+                screen.style.display = 'none';
+            } else {
+                if (typeof showToast === 'function') showToast('Hatalı PIN! (Varsayılan: 1453)', true);
+                ketsEnteredPin = '';
+                updateKetsPinDots();
+            }
+        }
+
+        function lockKetsAppNow() {
             localStorage.removeItem(KETS_TRUSTED_KEY);
             ketsEnteredPin = '';
-            ketsPinSetupStep = 1;
-            ketsTempPin = '';
+            ketsPinSetupStep = 0;
             updateKetsPinDots();
-            el('ketsPinTitle').textContent = 'Yeni PIN Belirle';
-            el('ketsPinSubtitle').textContent = '4 haneli yeni şifrenizi girin';
-            el('ketsPinScreen').classList.remove('hidden');
+            document.getElementById('ketsPinTitle').textContent = 'Kets Proforma';
+            document.getElementById('ketsPinSubtitle').textContent = 'Devam etmek için 4 haneli PIN kodunu girin';
+            var screen = document.getElementById('ketsPinScreen');
+            screen.style.display = 'flex';
         }
 
-        function recordUsedInvoiceSeq(invNo) {
-            var clean = toUpperEN(String(invNo || '').trim());
-            var match = clean.match(/^(\d{6})-EC-(\d+)$/);
-            if (!match) return;
-            var dayKey = match[1];
-            var num = parseInt(match[2], 10);
-            if (isNaN(num)) return;
-            try {
-                var map = JSON.parse(localStorage.getItem(DAILY_SEQ_KEY) || '{}');
-                if (!map[dayKey] || num > map[dayKey]) {
-                    map[dayKey] = num;
-                    localStorage.setItem(DAILY_SEQ_KEY, JSON.stringify(map));
+        (function initKetsPinGuard() {
+            var screen = document.getElementById('ketsPinScreen');
+            if (screen && localStorage.getItem(KETS_TRUSTED_KEY) === '1') {
+                screen.style.display = 'none';
+            }
+            var keypad = document.getElementById('ketsKeypadGrid');
+            if (keypad) {
+                var handlePinTap = function(e) {
+                    var btn = e.target.closest('button');
+                    if (!btn) return;
+                    var now = Date.now();
+                    if (now - lastPinTapTime < 180) return;
+                    lastPinTapTime = now;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var key = btn.getAttribute('data-pin-key');
+                    var action = btn.getAttribute('data-pin-action');
+                    if (key !== null) {
+                        pressKetsPin(key);
+                    } else if (action === 'clear') {
+                        clearKetsPin();
+                    } else if (action === 'delete') {
+                        deleteKetsPin();
+                    }
+                };
+                keypad.addEventListener('touchend', handlePinTap, { passive: false });
+                keypad.addEventListener('click', handlePinTap);
+            }
+        })();
+
+        // ÖZEL TOAST VE ONAY YARDIMCILARI
+        var toastTimer;
+        function showToast(msg, isError) {
+            var banner = document.getElementById('toastBanner');
+            var box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            box.className = isError
+                ? 'bg-rose-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg'
+                : 'bg-zinc-900/95 dark:bg-zinc-100 dark:text-zinc-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg';
+            banner.classList.remove('opacity-0', '-translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                banner.classList.add('opacity-0', '-translate-y-4');
+            }, 2600);
+        }
+
+        function showCustomConfirm(title, message, onConfirm) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMsg').textContent = message;
+            var modal = document.getElementById('customConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('confirmModalOkBtn').onclick = function() {
+                closeCustomConfirm();
+                onConfirm();
+            };
+        }
+
+        function closeCustomConfirm() {
+            var modal = document.getElementById('customConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ÇEVRİMDIŞI DEPOLAMA YARDIMCILARI
+        function getOfflineDocs() {
+            try { return JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function setOfflineDocs(arr) {
+            try { localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(arr || [])); } catch (e) {}
+        }
+        function getOfflineQueue() {
+            try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function setOfflineQueue(arr) {
+            try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(arr || [])); } catch (e) {}
+        }
+        function getLocalMetaMap() {
+            try { return JSON.parse(localStorage.getItem(LOCAL_META_MAP_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function setLocalMetaForDoc(docId, metaObj) {
+            if (!docId) return;
+            var map = getLocalMetaMap();
+            map[String(docId)] = metaObj;
+            try { localStorage.setItem(LOCAL_META_MAP_KEY, JSON.stringify(map)); } catch (e) {}
+        }
+
+        function updateNetStatusUI(overrideState) {
+            var badge = document.getElementById('netStatusBadge');
+            var dot = document.getElementById('netStatusDot');
+            var txt = document.getElementById('netStatusText');
+            if (!badge || !dot || !txt) return;
+
+            var queueCount = getOfflineQueue().length;
+            var online = navigator.onLine;
+
+            if (overrideState === 'syncing') {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30 cursor-pointer';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse';
+                txt.textContent = 'Eşitleniyor...';
+                return;
+            }
+
+            if (!online) {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 cursor-pointer';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                txt.textContent = queueCount > 0 ? ('Çevrimdışı (' + queueCount + ')') : 'Çevrimdışı';
+            } else if (queueCount > 0) {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 cursor-pointer';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                txt.textContent = 'Bekleyen: ' + queueCount;
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-pointer';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                txt.textContent = 'Çevrimiçi';
+            }
+        }
+
+        function upsertOfflineDocCache(docRecord) {
+            var docs = getOfflineDocs();
+            var idx = docs.findIndex(function(d) { return String(d.id) === String(docRecord.id); });
+            if (idx >= 0) {
+                docs[idx] = Object.assign({}, docs[idx], docRecord);
+            } else {
+                docs.unshift(docRecord);
+            }
+            setOfflineDocs(docs);
+        }
+
+        function removeOfflineDocCache(docId) {
+            var docs = getOfflineDocs().filter(function(d) { return String(d.id) !== String(docId); });
+            setOfflineDocs(docs);
+        }
+
+        function enqueueOfflineOp(op) {
+            var q = getOfflineQueue();
+            if (op.type === 'upsert') {
+                q = q.filter(function(item) { return !(item.type === 'upsert' && String(item.localId) === String(op.localId)); });
+            } else if (op.type === 'delete') {
+                if (String(op.id).indexOf('local_') === 0) {
+                    q = q.filter(function(item) { return String(item.localId) !== String(op.id); });
+                    setOfflineQueue(q);
+                    updateNetStatusUI();
+                    return;
                 }
-            } catch (e) {}
+                q = q.filter(function(item) { return !(item.type === 'upsert' && String(item.remoteId) === String(op.id)); });
+            }
+            q.push(op);
+            setOfflineQueue(q);
+            updateNetStatusUI();
         }
 
-        function updateEditingBadgeUI() {
-            var badge = el('editingDocBadge');
-            var text = el('editingDocBadgeText');
-            if (!badge || !text) return;
+        async function syncOfflineQueue(silent) {
+            if (!supabaseClient || !navigator.onLine || isSyncingNow) {
+                updateNetStatusUI();
+                return;
+            }
+            var q = getOfflineQueue();
+            if (q.length === 0) {
+                updateNetStatusUI();
+                return;
+            }
+
+            isSyncingNow = true;
+            updateNetStatusUI('syncing');
+            var remaining = [];
+            var syncedCount = 0;
+
+            for (var i = 0; i < q.length; i++) {
+                var op = q[i];
+                try {
+                    if (op.type === 'upsert') {
+                        if (op.remoteId) {
+                            var upd = await supabaseClient.from('kets_proformalar').update(op.payload).eq('id', op.remoteId);
+                            if (upd.error) throw upd.error;
+                            syncedCount++;
+                        } else {
+                            var ins = await supabaseClient.from('kets_proformalar').insert([op.payload]).select();
+                            if (ins.error) throw ins.error;
+                            if (ins.data && ins.data[0]) {
+                                var realId = ins.data[0].id;
+                                if (op.meta) setLocalMetaForDoc(realId, op.meta);
+                                var docs = getOfflineDocs().map(function(d) {
+                                    if (String(d.id) === String(op.localId)) {
+                                        return Object.assign({}, ins.data[0], { _meta: op.meta });
+                                    }
+                                    return d;
+                                });
+                                setOfflineDocs(docs);
+                                if (String(currentDocId) === String(op.localId)) {
+                                    currentDocId = realId;
+                                    updateEditingDocBadge();
+                                }
+                            }
+                            syncedCount++;
+                        }
+                    } else if (op.type === 'delete') {
+                        var del = await supabaseClient.from('kets_proformalar').delete().eq('id', op.id);
+                        if (del.error) throw del.error;
+                        syncedCount++;
+                    }
+                } catch (err) {
+                    remaining.push(op);
+                }
+            }
+
+            setOfflineQueue(remaining);
+            isSyncingNow = false;
+            updateNetStatusUI();
+
+            if (syncedCount > 0 && !silent) {
+                showToast('☁️ ' + syncedCount + ' çevrimdışı kayıt buluta aktarıldı!');
+            }
+        }
+
+        function setEditingDoc(docId, invNo) {
+            currentDocId = docId || null;
+            updateEditingDocBadge(invNo);
+        }
+
+        function updateEditingDocBadge(explicitInvNo) {
+            var badge = document.getElementById('editingDocBadge');
+            var textEl = document.getElementById('editingDocBadgeText');
+            if (!badge || !textEl) return;
             if (currentDocId) {
-                var inv = toUpperEN(el('invoiceNoInput').value.trim()) || 'Kayıtlı Belge';
-                text.textContent = 'Düzenleniyor: ' + inv;
+                var no = explicitInvNo || (document.getElementById('invoiceNoInput') && document.getElementById('invoiceNoInput').value.trim()) || 'Kayıtlı';
+                textEl.textContent = 'Düzenleniyor: ' + no;
                 badge.classList.remove('hidden');
             } else {
                 badge.classList.add('hidden');
             }
         }
 
-        function generateNextInvoiceNo(dateIsoStr) {
-            var iso = dateIsoStr || new Date().toISOString().slice(0, 10);
-            var parts = iso.split('-');
-            var yymmdd = parts.length === 3
-                ? (parts[0].slice(-2) + parts[1] + parts[2])
-                : new Date().toISOString().slice(2, 10).replace(/-/g, '');
-            var prefix = yymmdd + '-EC-';
+        function updateThemeToggleIcon() {
+            var btn = document.getElementById('btnThemeToggle');
+            if (!btn) return;
+            var isDark = document.documentElement.classList.contains('dark');
+            btn.textContent = isDark ? '☀️' : '🌙';
+            btn.title = isDark ? 'Gündüz Moduna Geç' : 'Gece Moduna Geç';
+        }
+
+        function toggleTheme() {
+            var isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('kets_theme', isDark ? 'dark' : 'light');
+            updateThemeToggleIcon();
+        }
+
+        function formatNum(num, decimals) {
+            if (decimals === undefined) decimals = 2;
+            var val = parseFloat(num);
+            if (isNaN(val)) val = 0;
+            return val.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function getCurrencySymbol(code) {
+            if (code === 'EUR') return '€';
+            if (code === 'TRY') return '₺';
+            return '$';
+        }
+
+        function getTodayDatePrefix() {
+            var d = new Date();
+            var yy = String(d.getFullYear()).slice(-2);
+            var mm = String(d.getMonth() + 1).padStart(2, '0');
+            var dd = String(d.getDate()).padStart(2, '0');
+            return yy + mm + dd;
+        }
+
+        function rememberDailySequence(invNo) {
+            if (!invNo) return;
+            var prefix = getTodayDatePrefix() + '-EC-';
+            var upper = String(invNo).trim().toUpperCase();
+            if (upper.indexOf(prefix) === 0) {
+                var num = parseInt(upper.slice(prefix.length), 10);
+                if (!isNaN(num) && num > 0) {
+                    try {
+                        var stored = JSON.parse(localStorage.getItem(DAILY_SEQ_KEY) || '{}');
+                        var prev = parseInt(stored[prefix], 10) || 0;
+                        if (num > prev) {
+                            stored[prefix] = num;
+                            localStorage.setItem(DAILY_SEQ_KEY, JSON.stringify(stored));
+                        }
+                    } catch (e) {}
+                }
+            }
+        }
+
+        async function generateNextInvoiceNo(advanceLocalCounter) {
+            var prefix = getTodayDatePrefix() + '-EC-';
             var maxSeq = 0;
 
             try {
-                var seqMap = JSON.parse(localStorage.getItem(DAILY_SEQ_KEY) || '{}');
-                if (seqMap[yymmdd] && Number(seqMap[yymmdd]) > maxSeq) {
-                    maxSeq = Number(seqMap[yymmdd]);
+                var stored = JSON.parse(localStorage.getItem(DAILY_SEQ_KEY) || '{}');
+                var storedSeq = parseInt(stored[prefix], 10);
+                if (!isNaN(storedSeq) && storedSeq > maxSeq) maxSeq = storedSeq;
+            } catch (e) {}
+
+            var checkList = function(arr) {
+                if (!arr || !arr.length) return;
+                for (var i = 0; i < arr.length; i++) {
+                    var inv = String(arr[i].invoice_no || '').trim().toUpperCase();
+                    if (inv.indexOf(prefix) === 0) {
+                        var numPart = parseInt(inv.slice(prefix.length), 10);
+                        if (!isNaN(numPart) && numPart > maxSeq) {
+                            maxSeq = numPart;
+                        }
+                    }
+                }
+            };
+
+            checkList(historyCache);
+            checkList(getOfflineDocs());
+
+            if (supabaseClient && navigator.onLine) {
+                try {
+                    var res = await supabaseClient
+                        .from('kets_proformalar')
+                        .select('invoice_no')
+                        .ilike('invoice_no', prefix + '%');
+                    if (res.data) {
+                        checkList(res.data);
+                    }
+                } catch (e) {}
+            }
+
+            var nextSeq = maxSeq + 1;
+            if (advanceLocalCounter) {
+                try {
+                    var seqMap = JSON.parse(localStorage.getItem(DAILY_SEQ_KEY) || '{}');
+                    seqMap[prefix] = nextSeq;
+                    localStorage.setItem(DAILY_SEQ_KEY, JSON.stringify(seqMap));
+                } catch (e) {}
+            }
+            var nextNo = prefix + String(nextSeq).padStart(2, '0');
+            var inputEl = document.getElementById('invoiceNoInput');
+            if (inputEl) {
+                inputEl.value = nextNo;
+                updatePreview();
+            }
+            return nextNo;
+        }
+
+        function updatePreviewScale() {
+            var wrapper = document.getElementById('previewWrapper');
+            var sheet = document.getElementById('a4-sheet');
+            var zoomLabel = document.getElementById('zoomLevelLabel');
+            if (!wrapper || !sheet) return;
+            var availableWidth = wrapper.clientWidth - 4;
+            var sheetWidthPx = sheet.offsetWidth || 794;
+            var baseScale = availableWidth < sheetWidthPx ? (availableWidth / sheetWidthPx) : 1;
+            var finalScale = Math.min(2.5, Math.max(0.35, baseScale * userZoomMultiplier));
+
+            if (finalScale < 0.999 || finalScale > 1.001) {
+                sheet.style.transform = 'scale(' + finalScale + ')';
+                wrapper.style.height = (sheet.offsetHeight * finalScale + 16) + 'px';
+            } else {
+                sheet.style.transform = 'none';
+                wrapper.style.height = 'auto';
+            }
+
+            if (zoomLabel) {
+                zoomLabel.textContent = Math.round(userZoomMultiplier * 100) + '%';
+            }
+        }
+
+        function changePreviewZoom(delta) {
+            userZoomMultiplier = Math.min(2.5, Math.max(0.6, +(userZoomMultiplier + delta).toFixed(2)));
+            updatePreviewScale();
+        }
+
+        function resetPreviewZoom() {
+            userZoomMultiplier = 1;
+            var wrapper = document.getElementById('previewWrapper');
+            if (wrapper) {
+                wrapper.scrollLeft = 0;
+                wrapper.scrollTop = 0;
+            }
+            updatePreviewScale();
+        }
+
+        function switchMobileTab(tab) {
+            var formPanel = document.getElementById('formPanel');
+            var previewPanel = document.getElementById('previewPanel');
+            var btnForm = document.getElementById('mobTabForm');
+            var btnPrev = document.getElementById('mobTabPreview');
+            if (tab === 'form') {
+                formPanel.classList.remove('hidden');
+                previewPanel.classList.add('hidden');
+                btnForm.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900';
+                btnPrev.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300';
+            } else {
+                formPanel.classList.add('hidden');
+                previewPanel.classList.remove('hidden');
+                btnPrev.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900';
+                btnForm.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300';
+                updatePreview();
+                setTimeout(updatePreviewScale, 30);
+            }
+        }
+
+        function renderItemInputs() {
+            var container = document.getElementById('itemsContainer');
+            container.innerHTML = '';
+            for (var i = 0; i < items.length; i++) {
+                (function(idx) {
+                    var item = items[idx];
+                    var rowDiv = document.createElement('div');
+                    rowDiv.className = 'p-2.5 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl space-y-2';
+
+                    var topRow = document.createElement('div');
+                    topRow.className = 'flex items-center justify-between';
+                    topRow.innerHTML = '<span class="text-[11px] font-bold text-zinc-400 dark:text-zinc-500">SATIR #' + (idx + 1) + '</span>';
+                    if (items.length > 1) {
+                        var delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'text-xs text-rose-600 dark:text-rose-400 font-semibold';
+                        delBtn.textContent = 'Sil';
+                        delBtn.onclick = function() { items.splice(idx, 1); renderItemInputs(); updatePreview(); };
+                        topRow.appendChild(delBtn);
+                    }
+                    rowDiv.appendChild(topRow);
+
+                    var grid1 = document.createElement('div');
+                    grid1.className = 'grid grid-cols-3 gap-1.5';
+                    var inpQ = createFieldInput('Quality', item.quality, function(v) { items[idx].quality = v; updatePreview(); });
+                    var inpD = createFieldInput('Design', item.design, function(v) { items[idx].design = v; updatePreview(); });
+                    var inpC = createFieldInput('Color', item.color, function(v) { items[idx].color = v; updatePreview(); });
+                    grid1.appendChild(inpQ); grid1.appendChild(inpD); grid1.appendChild(inpC);
+                    rowDiv.appendChild(grid1);
+
+                    var grid2 = document.createElement('div');
+                    grid2.className = 'grid grid-cols-2 gap-1.5';
+                    var inpM = createNumberInput('Meters (Metre)', item.meters, function(v) { items[idx].meters = v; updatePreview(); });
+                    var inpP = createNumberInput('Unit Price', item.price, function(v) { items[idx].price = v; updatePreview(); });
+                    grid2.appendChild(inpM); grid2.appendChild(inpP);
+                    rowDiv.appendChild(grid2);
+
+                    container.appendChild(rowDiv);
+                })(i);
+            }
+        }
+
+        function createFieldInput(placeholder, val, onChange) {
+            var inp = document.createElement('input');
+            inp.type = 'text';
+            inp.placeholder = placeholder;
+            inp.value = val || '';
+            inp.className = 'w-full px-2 py-1.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-800 dark:text-zinc-100 uppercase';
+            inp.oninput = function() { onChange(inp.value); };
+            return inp;
+        }
+
+        function createNumberInput(placeholder, val, onChange) {
+            var inp = document.createElement('input');
+            inp.type = 'number';
+            inp.step = '0.01';
+            inp.inputMode = 'decimal';
+            inp.placeholder = placeholder;
+            inp.value = val || '';
+            inp.className = 'w-full px-2 py-1.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-800 dark:text-zinc-100';
+            inp.oninput = function() { onChange(inp.value); };
+            return inp;
+        }
+
+        function updatePreview() {
+            var curr = document.getElementById('currencySelect').value;
+            var sym = getCurrencySymbol(curr);
+
+            var title = document.getElementById('docTitleInput').value.trim() || 'PROFORMA INVOICE';
+            document.getElementById('prevDocTitle').textContent = title;
+            document.getElementById('prevCurrency').textContent = curr + ' (' + sym + ')';
+            var invNoVal = document.getElementById('invoiceNoInput').value.trim();
+            document.getElementById('prevInvoiceNo').textContent = invNoVal || '-';
+            if (currentDocId) updateEditingDocBadge(invNoVal);
+
+            var rawDate = document.getElementById('invoiceDateInput').value;
+            if (rawDate) {
+                var p = rawDate.split('-');
+                document.getElementById('prevDate').textContent = p[2] + '.' + p[1] + '.' + p[0];
+            } else {
+                document.getElementById('prevDate').textContent = '-';
+            }
+
+            document.getElementById('prevCompanyAddress').textContent = document.getElementById('companyAddressInput').value;
+            document.getElementById('prevCustomer').textContent = document.getElementById('customerInput').value.trim() || '-';
+
+            document.getElementById('prevThUnitPrice').textContent = 'PRICE (' + curr + ')';
+            document.getElementById('prevThTotal').textContent = 'TOTAL (' + curr + ')';
+
+            var tbody = document.getElementById('prevItemsBody');
+            tbody.innerHTML = '';
+            var totalMeters = 0;
+            var subtotal = 0;
+
+            for (var i = 0; i < items.length; i++) {
+                var it = items[i];
+                var m = parseFloat(it.meters) || 0;
+                var pr = parseFloat(it.price) || 0;
+                var lineTot = m * pr;
+                totalMeters += m;
+                subtotal += lineTot;
+
+                var tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td class="py-1.5 px-2 border-r border-zinc-200 font-medium text-zinc-900">' + escapeHtml(it.quality) + '</td>' +
+                    '<td class="py-1.5 px-2 border-r border-zinc-200 text-zinc-800">' + escapeHtml(it.design) + '</td>' +
+                    '<td class="py-1.5 px-2 border-r border-zinc-200 text-zinc-800">' + escapeHtml(it.color) + '</td>' +
+                    '<td class="py-1.5 px-2 border-r border-zinc-200 text-right text-zinc-900">' + (m > 0 ? formatNum(m, 2) : '') + '</td>' +
+                    '<td class="py-1.5 px-2 border-r border-zinc-200 text-right text-zinc-900">' + (pr > 0 ? sym + ' ' + formatNum(pr, 2) : '') + '</td>' +
+                    '<td class="py-1.5 px-2 text-right font-semibold text-zinc-900">' + (lineTot > 0 ? sym + ' ' + formatNum(lineTot, 2) : '') + '</td>';
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('prevTotalMeters').textContent = formatNum(totalMeters, 2);
+            document.getElementById('prevSubtotal').textContent = sym + ' ' + formatNum(subtotal, 2);
+
+            var extraLabel = document.getElementById('extraLabelInput').value.trim();
+            var extraAmt = parseFloat(document.getElementById('extraAmountInput').value) || 0;
+            var extraRow = document.getElementById('prevExtraRow');
+
+            if (extraLabel !== '' || extraAmt !== 0) {
+                extraRow.classList.remove('hidden');
+                document.getElementById('prevExtraLabel').textContent = (extraLabel || 'EXTRA') + ' :';
+                document.getElementById('prevExtraAmount').textContent = sym + ' ' + formatNum(extraAmt, 2);
+            } else {
+                extraRow.classList.add('hidden');
+            }
+
+            var grandTotal = subtotal + extraAmt;
+            document.getElementById('prevGrandTotalLabel').textContent = 'GRAND TOTAL (' + curr + ') :';
+            document.getElementById('prevGrandTotal').textContent = sym + ' ' + formatNum(grandTotal, 2);
+
+            var includeTerms = document.getElementById('chkIncludeTerms').checked;
+            var commTermsEl = document.getElementById('prevCommercialTerms');
+            var termsOfSaleEl = document.getElementById('prevTermsOfSale');
+            var termsFieldsGrid = document.getElementById('termsFieldsGrid');
+            if (includeTerms) {
+                commTermsEl.classList.remove('hidden');
+                termsOfSaleEl.classList.remove('hidden');
+                termsFieldsGrid.classList.remove('opacity-40', 'pointer-events-none');
+                document.getElementById('prevOrigin').textContent = ': ' + document.getElementById('termOrigin').value;
+                document.getElementById('prevDelivery').textContent = ': ' + document.getElementById('termDelivery').value;
+                document.getElementById('prevPayment').textContent = ': ' + document.getElementById('termPayment').value;
+                document.getElementById('prevShipment').textContent = ': ' + document.getElementById('termShipment').value;
+                document.getElementById('prevDispatch').textContent = ': ' + document.getElementById('termDispatch').value;
+                document.getElementById('prevTolerance').textContent = ': ' + document.getElementById('termTolerance').value;
+            } else {
+                commTermsEl.classList.add('hidden');
+                termsOfSaleEl.classList.add('hidden');
+                termsFieldsGrid.classList.add('opacity-40', 'pointer-events-none');
+            }
+
+            var notesVal = document.getElementById('termNotes').value.trim();
+            var notesRow = document.getElementById('prevNotesRow');
+            var prevNotesEl = document.getElementById('prevNotes');
+            if (notesVal) {
+                notesRow.classList.remove('hidden');
+                prevNotesEl.textContent = ': ' + notesVal;
+            } else {
+                notesRow.classList.add('hidden');
+                prevNotesEl.textContent = '';
+            }
+
+            var termsSection = document.getElementById('prevTermsSection');
+            if (!includeTerms && !notesVal) {
+                termsSection.classList.add('hidden');
+            } else {
+                termsSection.classList.remove('hidden');
+            }
+
+            updatePreviewScale();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function loadBranding() {
+            var savedLogo = localStorage.getItem('kets_logo');
+            var savedAddr = localStorage.getItem('kets_address');
+            if (savedAddr) {
+                document.getElementById('companyAddressInput').value = savedAddr;
+            } else {
+                document.getElementById('companyAddressInput').value = DEFAULT_COMPANY_ADDRESS;
+            }
+            renderLogo(savedLogo);
+
+            var savedFooter = localStorage.getItem('kets_footer_img');
+            var savedWidth = localStorage.getItem('kets_footer_width') || '55';
+            var savedAlign = localStorage.getItem('kets_footer_align') || 'left';
+            if (savedFooter) {
+                footerImgBase64 = savedFooter;
+                document.getElementById('footerImgWidth').value = savedWidth;
+                document.getElementById('footerImgAlign').value = savedAlign;
+                applyFooterImageUI();
+            }
+        }
+
+        function renderLogo(base64) {
+            var area = document.getElementById('prevLogoArea');
+            if (base64) {
+                area.innerHTML = '<img src="' + base64 + '" style="max-height: 58px; max-width: 195px; object-fit: contain; display: block;">';
+            } else {
+                area.innerHTML = DEFAULT_KETS_LOGO_SVG;
+            }
+        }
+
+        function applyFooterImageUI() {
+            var box = document.getElementById('footerImgControls');
+            var prevContainer = document.getElementById('prevFooterImgContainer');
+            var prevImg = document.getElementById('prevFooterImg');
+            var w = document.getElementById('footerImgWidth').value;
+            var align = document.getElementById('footerImgAlign').value;
+
+            document.getElementById('footerImgWidthLabel').textContent = w + '%';
+
+            if (footerImgBase64) {
+                box.classList.remove('hidden');
+                prevContainer.classList.remove('hidden');
+                prevContainer.style.textAlign = align;
+                prevImg.src = footerImgBase64;
+                prevImg.style.width = w + '%';
+            } else {
+                box.classList.add('hidden');
+                prevContainer.classList.add('hidden');
+                prevImg.src = '';
+            }
+        }
+
+        function renderCustomerDropdown() {
+            var sel = document.getElementById('customerSelect');
+            var prevVal = sel.value;
+            sel.innerHTML = '<option value="">📇 Kayıtlı Müşteri Seçin...</option>';
+            for (var i = 0; i < customersList.length; i++) {
+                var opt = document.createElement('option');
+                opt.value = customersList[i].id;
+                opt.textContent = customersList[i].firma_adi;
+                sel.appendChild(opt);
+            }
+            if (prevVal) sel.value = prevVal;
+            updateDeleteCustomerBtnVisibility();
+        }
+
+        function updateDeleteCustomerBtnVisibility() {
+            var sel = document.getElementById('customerSelect');
+            var delBtn = document.getElementById('btnDeleteCust');
+            if (!sel || !delBtn) return;
+            if (sel.value) {
+                delBtn.classList.remove('hidden');
+            } else {
+                delBtn.classList.add('hidden');
+            }
+        }
+
+        async function loadCustomers() {
+            try {
+                var localCust = JSON.parse(localStorage.getItem(OFFLINE_CUST_KEY) || '[]');
+                if (localCust.length > 0) {
+                    customersList = localCust;
+                    renderCustomerDropdown();
                 }
             } catch (e) {}
 
-            historyCache.forEach(function(doc) {
-                var inv = toUpperEN(String((doc && doc.invoice_no) || '').trim());
-                if (inv.indexOf(prefix) === 0) {
-                    var rest = inv.slice(prefix.length);
-                    var num = parseInt(rest, 10);
-                    if (!isNaN(num) && num > maxSeq) maxSeq = num;
-                }
-            });
-
-            var nextNum = String(maxSeq + 1).padStart(2, '0');
-            return prefix + nextNum;
+            if (!supabaseClient || !navigator.onLine) return;
+            var res = await supabaseClient.from('kets_musteriler').select('*').order('firma_adi', { ascending: true });
+            if (res.data) {
+                customersList = res.data;
+                try { localStorage.setItem(OFFLINE_CUST_KEY, JSON.stringify(customersList)); } catch (e) {}
+                renderCustomerDropdown();
+            }
         }
-// ... existing code ... -->
-        function resetFormToNew() {
-            recordUsedInvoiceSeq(el('invoiceNoInput').value);
-            currentDocId = null;
-            updateEditingBadgeUI();
-            var todayIso = new Date().toISOString().slice(0, 10);
-            el('docTitleInput').value = 'PROFORMA INVOICE';
-            el('currencySelect').value = 'USD';
-            el('invoiceDateInput').value = todayIso;
-            el('invoiceNoInput').value = generateNextInvoiceNo(todayIso);
-            el('customerSelect').value = '';
-            if (el('btnDeleteCust')) el('btnDeleteCust').classList.add('hidden');
-            el('customerInput').value = '';
-// ... existing code ... -->
-        function populateCustomerDropdown() {
-            var sel = el('customerSelect');
-            var opts = '<option value="">📇 Kayıtlı Müşteri Seçin (' + customersList.length + ' firma)...</option>';
-            customersList.forEach(function(c, idx) {
-                var label = extractCustomerName(c);
-                opts += '<option value="' + idx + '">' + escHtml(label) + '</option>';
-            });
-            sel.innerHTML = opts;
-            if (el('btnDeleteCust')) el('btnDeleteCust').classList.add('hidden');
+
+        async function saveCustomerToBook() {
+            var raw = document.getElementById('customerInput').value.trim().toUpperCase();
+            if (!raw) { showToast('Önce müşteri bilgisi girin.', true); return; }
+            var firstLine = raw.split('\n')[0].trim();
+
+            var localNew = { id: 'local_cust_' + Date.now(), firma_adi: firstLine, tam_bilgi: raw };
+            customersList.unshift(localNew);
+            try { localStorage.setItem(OFFLINE_CUST_KEY, JSON.stringify(customersList)); } catch (e) {}
+            renderCustomerDropdown();
+
+            if (!supabaseClient || !navigator.onLine) {
+                showToast('Müşteri cihaz rehberine kaydedildi (Çevrimdışı)');
+                return;
+            }
+            var res = await supabaseClient.from('kets_musteriler').insert([{ firma_adi: firstLine, tam_bilgi: raw }]).select();
+            if (res.error) {
+                showToast('Bulut uyarısı: ' + res.error.message, true);
+            } else {
+                await loadCustomers();
+                showToast('Müşteri rehbere kaydedildi!');
+            }
         }
 
         function deleteSelectedCustomer() {
-            var idxStr = el('customerSelect').value;
-            if (idxStr === '' || !customersList[idxStr]) return;
-            var cust = customersList[idxStr];
-            var custName = extractCustomerName(cust) || 'Seçili müşteri';
+            var sel = document.getElementById('customerSelect');
+            if (!sel || !sel.value) return;
+            var targetId = sel.value;
+            var found = customersList.find(function(c) { return String(c.id) === String(targetId); });
+            var custName = found ? found.firma_adi : 'Bu müşteri';
 
             showCustomConfirm('Müşteriyi Rehberden Sil', '"' + custName + '" rehberden silinsin mi?', async function() {
-                customersList.splice(Number(idxStr), 1);
-                localStorage.setItem(OFFLINE_CUST_KEY, JSON.stringify(customersList));
-                populateCustomerDropdown();
+                customersList = customersList.filter(function(c) { return String(c.id) !== String(targetId); });
+                try { localStorage.setItem(OFFLINE_CUST_KEY, JSON.stringify(customersList)); } catch (e) {}
+                sel.value = '';
+                renderCustomerDropdown();
 
-                if (supabaseClient && navigator.onLine && cust.id) {
-                    var tbl = window._ketsCustTable || 'customers';
-                    try {
-                        await supabaseClient.from(tbl).delete().eq('id', cust.id);
-                    } catch (e) {}
+                if (supabaseClient && navigator.onLine && String(targetId).indexOf('local_cust_') !== 0) {
+                    var res = await supabaseClient.from('kets_musteriler').delete().eq('id', targetId);
+                    if (res.error) {
+                        showToast('Buluttan silinemedi: ' + res.error.message, true);
+                        return;
+                    }
                 }
                 showToast('Müşteri rehberden silindi');
             });
         }
-// ... existing code ... -->
-        async function saveToCloud() {
-            var btn = el('btnSave');
-            btn.disabled = true;
-            btn.textContent = '⏳ Kaydediliyor...';
-            var localPayload = buildCurrentPayload(false);
-            recordUsedInvoiceSeq(localPayload.invoice_no);
 
-            if (!navigator.onLine || !supabaseClient) {
-                var uniqueSuffix = Date.now() + '_' + Math.floor(Math.random() * 100000);
-                var offlineId = currentDocId || ('offline_' + uniqueSuffix);
-                currentDocId = offlineId;
-                updateEditingBadgeUI();
-                saveLocalDocMeta(offlineId, localPayload.invoice_no, localPayload.musteri_adi, localPayload.musteri_bilgisi);
-// ... existing code ... -->
-                if (res.error) throw res.error;
-                if (res.data && res.data[0]) {
-                    currentDocId = res.data[0].id;
+        function handleCustomerExcel(file) {
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var wb = XLSX.read(e.target.result, { type: 'array' });
+                var sheet = wb.Sheets[wb.SheetNames[0]];
+                var rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                var lines = [];
+                for (var r = 0; r < rows.length; r++) {
+                    var rowText = rows[r].filter(function(c) { return c !== undefined && c !== null && String(c).trim() !== ''; }).join(' ');
+                    if (rowText.trim()) lines.push(rowText.trim().toUpperCase());
                 }
-                updateEditingBadgeUI();
-                saveLocalDocMeta(currentDocId, localPayload.invoice_no, localPayload.musteri_adi, localPayload.musteri_bilgisi);
-// ... existing code ... -->
-            var todayIso = new Date().toISOString().slice(0, 10);
-            currentDocId = asCopy ? null : doc.id;
-            updateEditingBadgeUI();
-            el('docTitleInput').value = doc.belge_basligi || doc.doc_title || 'PROFORMA INVOICE';
-// ... existing code ... -->
-            var firstLineCust = (toUpperEN(el('customerInput').value.trim()).split('\n')[0] || 'FIRMA');
-            var firmPart = sanitizePart(firstLineCust) || 'FIRMA';
-            var invPart = sanitizePart(toUpperEN(el('invoiceNoInput').value.trim())) || 'NO';
-            recordUsedInvoiceSeq(el('invoiceNoInput').value);
-            var pdfFileName = datePart + '_' + firmPart + '_' + invPart + '.pdf';
-// ... existing code ... -->
-            el('btnLockApp').onclick = lockKetsAppNow;
-            el('btnChangePin').onclick = startChangeKetsPin;
-            el('btnDetachEditDoc').onclick = function() {
-                currentDocId = null;
-                updateEditingBadgeUI();
-                showToast('Yeni belge moduna geçildi');
+                if (lines.length > 0) {
+                    document.getElementById('customerInput').value = lines.join('\n');
+                    updatePreview();
+                }
             };
-            el('netStatusBadge').onclick = function() { syncOfflineQueue(true); };
-// ... existing code ... -->
-            el('customerSelect').onchange = function() {
-                var idx = this.value;
-                if (idx === '' || !customersList[idx]) {
-                    el('btnDeleteCust').classList.add('hidden');
-                    return;
+            reader.readAsArrayBuffer(file);
+        }
+
+        function parseTabularText(text) {
+            var lines = text.split(/\r?\n/);
+            var parsed = [];
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i].trim();
+                if (!line) continue;
+                var cols = line.split('\t');
+                if (cols.length < 2 && line.indexOf(';') > -1) cols = line.split(';');
+                var q = (cols[0] || '').trim().toUpperCase();
+                var d = (cols[1] || '').trim().toUpperCase();
+                var c = (cols[2] || '').trim().toUpperCase();
+                var m = parseFloat(String(cols[3] || '').replace(',', '.')) || '';
+                var p = parseFloat(String(cols[4] || '').replace(',', '.')) || '';
+                if (q === 'QUALITY' && d === 'DESIGN') continue;
+                parsed.push({ quality: q, design: d, color: c, meters: m, price: p });
+            }
+            return parsed;
+        }
+
+        function handleItemsExcel(file) {
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var wb = XLSX.read(e.target.result, { type: 'array' });
+                var sheet = wb.Sheets[wb.SheetNames[0]];
+                var rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                var tsvLines = [];
+                for (var i = 0; i < rows.length; i++) {
+                    if (rows[i] && rows[i].length > 0) tsvLines.push(rows[i].join('\t'));
                 }
-                el('btnDeleteCust').classList.remove('hidden');
-                var c = customersList[idx];
-                el('customerInput').value = extractCustomerFullText(c);
+                document.getElementById('pasteTextarea').value = tsvLines.join('\n');
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        async function saveDocument() {
+            var btn = document.getElementById('btnSave');
+            btn.disabled = true;
+            btn.textContent = 'Kaydediliyor...';
+
+            var curr = document.getElementById('currencySelect').value;
+            var totalMeters = 0;
+            var subtotal = 0;
+            for (var i = 0; i < items.length; i++) {
+                var m = parseFloat(items[i].meters) || 0;
+                var p = parseFloat(items[i].price) || 0;
+                totalMeters += m;
+                subtotal += m * p;
+            }
+            var extraAmt = parseFloat(document.getElementById('extraAmountInput').value) || 0;
+            var includeTermsFlag = document.getElementById('chkIncludeTerms').checked;
+
+            var payload = {
+                belge_basligi: document.getElementById('docTitleInput').value.trim().toUpperCase() || 'PROFORMA INVOICE',
+                invoice_no: document.getElementById('invoiceNoInput').value.trim().toUpperCase(),
+                tarih: document.getElementById('invoiceDateInput').value || null,
+                para_birimi: curr,
+                musteri_bilgisi: document.getElementById('customerInput').value.trim().toUpperCase(),
+                kalemler: items,
+                ek_kalem_adi: document.getElementById('extraLabelInput').value.trim().toUpperCase(),
+                ek_kalem_tutari: extraAmt,
+                origin: document.getElementById('termOrigin').value.trim().toUpperCase(),
+                delivery_terms: document.getElementById('termDelivery').value.trim().toUpperCase(),
+                payment: document.getElementById('termPayment').value.trim().toUpperCase(),
+                shipment: document.getElementById('termShipment').value.trim().toUpperCase(),
+                dispatch: document.getElementById('termDispatch').value.trim().toUpperCase(),
+                tolerance: document.getElementById('termTolerance').value.trim().toUpperCase(),
+                notes: document.getElementById('termNotes').value.trim().toUpperCase(),
+                toplam_metre: totalMeters,
+                genel_toplam: subtotal + extraAmt
+            };
+
+            var metaObj = { includeTerms: includeTermsFlag };
+            var isLocalOnlyId = currentDocId && String(currentDocId).indexOf('local_') === 0;
+
+            if (!supabaseClient || !navigator.onLine || isLocalOnlyId) {
+                var localId = currentDocId || ('local_' + Date.now());
+                var offlineRecord = Object.assign({ id: localId, created_at: new Date().toISOString(), _meta: metaObj }, payload);
+                setEditingDoc(localId, payload.invoice_no);
+                rememberDailySequence(payload.invoice_no);
+                setLocalMetaForDoc(localId, metaObj);
+                upsertOfflineDocCache(offlineRecord);
+
+                if (isLocalOnlyId) {
+                    enqueueOfflineOp({ type: 'upsert', localId: localId, remoteId: null, payload: payload, meta: metaObj });
+                } else {
+                    enqueueOfflineOp({ type: 'upsert', localId: localId, remoteId: currentDocId, payload: payload, meta: metaObj });
+                }
+
+                btn.disabled = false;
+                btn.textContent = '💾 Kaydet';
+                showToast('📴 Cihaza kaydedildi');
+                return;
+            }
+
+            var res;
+            if (currentDocId) {
+                res = await supabaseClient.from('kets_proformalar').update(payload).eq('id', currentDocId).select();
+            } else {
+                res = await supabaseClient.from('kets_proformalar').insert([payload]).select();
+            }
+
+            btn.disabled = false;
+            btn.textContent = '💾 Kaydet';
+
+            if (res.error) {
+                var fallbackId = currentDocId || ('local_' + Date.now());
+                var fallbackRecord = Object.assign({ id: fallbackId, created_at: new Date().toISOString(), _meta: metaObj }, payload);
+                setEditingDoc(fallbackId, payload.invoice_no);
+                rememberDailySequence(payload.invoice_no);
+                setLocalMetaForDoc(fallbackId, metaObj);
+                upsertOfflineDocCache(fallbackRecord);
+                enqueueOfflineOp({ type: 'upsert', localId: fallbackId, remoteId: (String(fallbackId).indexOf('local_') === 0 ? null : fallbackId), payload: payload, meta: metaObj });
+                showToast('📴 Cihaza kaydedildi (Bulut önbelleği yenileniyor)');
+            } else {
+                if (res.data && res.data[0]) {
+                    setEditingDoc(res.data[0].id, payload.invoice_no);
+                    rememberDailySequence(payload.invoice_no);
+                    setLocalMetaForDoc(res.data[0].id, metaObj);
+                    upsertOfflineDocCache(Object.assign({}, res.data[0], { _meta: metaObj }));
+                }
+                showToast('Belge kaydedildi!');
+            }
+        }
+
+        async function openHistoryModal() {
+            document.getElementById('historyModal').classList.remove('hidden');
+            var listEl = document.getElementById('historyList');
+            listEl.innerHTML = '<div class="py-6 text-center text-zinc-400">Yükleniyor...</div>';
+
+            var cached = getOfflineDocs();
+            var metaMap = getLocalMetaMap();
+
+            if (!supabaseClient || !navigator.onLine) {
+                historyCache = cached.map(function(d) {
+                    return Object.assign({}, d, { _meta: d._meta || metaMap[String(d.id)] || { includeTerms: true } });
+                });
+                renderHistoryList(historyCache);
+                return;
+            }
+
+            await syncOfflineQueue(true);
+
+            var res = await supabaseClient.from('kets_proformalar').select('*').order('created_at', { ascending: false }).limit(50);
+            if (res.error) {
+                if (cached.length > 0) {
+                    historyCache = cached.map(function(d) {
+                        return Object.assign({}, d, { _meta: d._meta || metaMap[String(d.id)] || { includeTerms: true } });
+                    });
+                    renderHistoryList(historyCache);
+                } else {
+                    listEl.innerHTML = '<div class="py-6 text-center text-rose-600">Bulut önbelleği henüz hazır değil. Supabase SQL Editor\'de <b>NOTIFY pgrst, \'reload schema\';</b> çalıştırın.</div>';
+                }
+                return;
+            }
+
+            var remoteDocs = (res.data || []).map(function(d) {
+                return Object.assign({}, d, { _meta: metaMap[String(d.id)] || { includeTerms: true } });
+            });
+            var localOnlyDocs = getOfflineDocs().filter(function(d) { return String(d.id).indexOf('local_') === 0; });
+            var merged = localOnlyDocs.concat(remoteDocs);
+            setOfflineDocs(merged);
+
+            historyCache = merged;
+            renderHistoryList(historyCache);
+        }
+
+        function renderHistoryList(arr) {
+            var listEl = document.getElementById('historyList');
+            if (!arr || arr.length === 0) {
+                listEl.innerHTML = '<div class="py-6 text-center text-zinc-400">Kayıtlı belge bulunamadı.</div>';
+                return;
+            }
+            listEl.innerHTML = '';
+            for (var i = 0; i < arr.length; i++) {
+                (function(doc) {
+                    var isPendingSync = String(doc.id).indexOf('local_') === 0;
+                    var row = document.createElement('div');
+                    row.className = 'py-3 flex items-center justify-between gap-2';
+                    var sym = getCurrencySymbol(doc.para_birimi);
+                    var custFirst = (doc.musteri_bilgisi || 'Müşteri Belirtilmemiş').split('\n')[0];
+                    var syncTag = isPendingSync ? ' <span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 font-bold">Yerel</span>' : '';
+                    row.innerHTML =
+                        '<div class="min-w-0">' +
+                            '<div class="font-bold text-zinc-900 dark:text-zinc-100 truncate">' + escapeHtml(doc.invoice_no || 'NO YOK') + ' — ' + escapeHtml(custFirst) + syncTag + '</div>' +
+                            '<div class="text-xs text-zinc-500 dark:text-zinc-400">' + escapeHtml(doc.belge_basligi) + ' | ' + (doc.tarih || '') + ' | ' + sym + ' ' + formatNum(doc.genel_toplam, 2) + '</div>' +
+                        '</div>' +
+                        '<div class="flex gap-1.5 shrink-0">' +
+                            '<button type="button" class="btn-load px-2.5 py-1 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 rounded-lg text-xs font-semibold">Aç</button>' +
+                            '<button type="button" class="btn-del px-2.5 py-1 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 rounded-lg text-xs font-semibold">Sil</button>' +
+                        '</div>';
+
+                    row.querySelector('.btn-load').onclick = function() {
+                        loadDocumentIntoForm(doc);
+                        document.getElementById('historyModal').classList.add('hidden');
+                    };
+                    row.querySelector('.btn-del').onclick = function() {
+                        showCustomConfirm('Belgeyi Sil', 'Bu belge silinsin mi?', async function() {
+                            removeOfflineDocCache(doc.id);
+                            if (!supabaseClient || !navigator.onLine || String(doc.id).indexOf('local_') === 0) {
+                                enqueueOfflineOp({ type: 'delete', id: doc.id });
+                                historyCache = historyCache.filter(function(x) { return String(x.id) !== String(doc.id); });
+                                renderHistoryList(historyCache);
+                                showToast('Belge silindi');
+                                return;
+                            }
+                            var delRes = await supabaseClient.from('kets_proformalar').delete().eq('id', doc.id);
+                            if (delRes.error) {
+                                enqueueOfflineOp({ type: 'delete', id: doc.id });
+                            }
+                            historyCache = historyCache.filter(function(x) { return String(x.id) !== String(doc.id); });
+                            renderHistoryList(historyCache);
+                            showToast('Belge silindi');
+                        });
+                    };
+                    listEl.appendChild(row);
+                })(arr[i]);
+            }
+        }
+
+        function loadDocumentIntoForm(doc) {
+            setEditingDoc(doc.id, doc.invoice_no || '');
+            document.getElementById('docTitleInput').value = doc.belge_basligi || 'PROFORMA INVOICE';
+            document.getElementById('invoiceNoInput').value = doc.invoice_no || '';
+            document.getElementById('invoiceDateInput').value = doc.tarih || '';
+            document.getElementById('currencySelect').value = doc.para_birimi || 'USD';
+            document.getElementById('customerInput').value = doc.musteri_bilgisi || '';
+            document.getElementById('extraLabelInput').value = doc.ek_kalem_adi || '';
+            document.getElementById('extraAmountInput').value = doc.ek_kalem_tutari || '';
+            document.getElementById('termOrigin').value = doc.origin || 'TURKEY';
+            document.getElementById('termDelivery').value = doc.delivery_terms || 'EXW';
+            document.getElementById('termPayment').value = doc.payment || 'PAYMENT BEFORE SHIPMENT';
+            document.getElementById('termShipment').value = doc.shipment || "BY BUYER'S CARGO";
+            document.getElementById('termDispatch').value = doc.dispatch || 'AFTER PAYMENT';
+            document.getElementById('termTolerance').value = doc.tolerance || '%10 IN AMOUNT AND QUANTITY';
+            document.getElementById('termNotes').value = doc.notes || '';
+
+            var metaMap = getLocalMetaMap();
+            var docMeta = doc._meta || metaMap[String(doc.id)];
+            document.getElementById('chkIncludeTerms').checked = (docMeta && typeof docMeta.includeTerms === 'boolean') ? docMeta.includeTerms : true;
+
+            items = (doc.kalemler && doc.kalemler.length > 0) ? doc.kalemler : [{ quality: '', design: '', color: '', meters: '', price: '' }];
+            renderItemInputs();
+            updatePreview();
+        }
+
+        function resetForm() {
+            setEditingDoc(null, '');
+            document.getElementById('docTitleInput').value = 'PROFORMA INVOICE';
+            document.getElementById('invoiceNoInput').value = '';
+            document.getElementById('invoiceDateInput').valueAsDate = new Date();
+            document.getElementById('currencySelect').value = 'USD';
+            document.getElementById('customerSelect').value = '';
+            updateDeleteCustomerBtnVisibility();
+            document.getElementById('customerInput').value = '';
+            document.getElementById('extraLabelInput').value = '';
+            document.getElementById('extraAmountInput').value = '';
+            document.getElementById('chkIncludeTerms').checked = true;
+            document.getElementById('termOrigin').value = 'TURKEY';
+            document.getElementById('termDelivery').value = 'EXW';
+            document.getElementById('termPayment').value = 'PAYMENT BEFORE SHIPMENT';
+            document.getElementById('termShipment').value = "BY BUYER'S CARGO";
+            document.getElementById('termDispatch').value = 'AFTER PAYMENT';
+            document.getElementById('termTolerance').value = '%10 IN AMOUNT AND QUANTITY';
+            document.getElementById('termNotes').value = '';
+            items = [{ quality: '', design: '', color: '', meters: '', price: '' }];
+            renderItemInputs();
+            updatePreview();
+            generateNextInvoiceNo(true);
+        }
+
+        async function exportPDF() {
+            var btn = document.getElementById('btnPdf');
+            btn.disabled = true;
+            btn.textContent = 'Hazırlanıyor...';
+
+            updatePreview();
+            var sheet = document.getElementById('a4-sheet');
+            var previewPanel = document.getElementById('previewPanel');
+            var wasHidden = previewPanel.classList.contains('hidden');
+
+            var prevTransform = sheet.style.transform;
+            var prevTransformOrigin = sheet.style.transformOrigin;
+            sheet.style.transform = 'none';
+            sheet.style.transformOrigin = 'top left';
+            sheet.classList.add('pdf-exporting');
+
+            if (wasHidden) previewPanel.classList.remove('hidden');
+
+            var invNo = document.getElementById('invoiceNoInput').value.trim() || 'Belge';
+            var title = document.getElementById('docTitleInput').value.trim() || 'Proforma';
+            var fileName = (title + '_' + invNo).replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
+
+            var opt = {
+                margin: 0,
+                filename: fileName,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0, windowWidth: 794 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            try {
+                var worker = html2pdf().set(opt).from(sheet);
+                var previewDataUrl = await worker.outputImg('datauristring');
+                var pdfBlob = await worker.outputPdf('blob');
+
+                rememberDailySequence(invNo);
+
+                if (wasHidden) previewPanel.classList.add('hidden');
+                sheet.classList.remove('pdf-exporting');
+                sheet.style.transform = prevTransform;
+                sheet.style.transformOrigin = prevTransformOrigin;
+                updatePreviewScale();
+
+                if (pendingPdfUrl) {
+                    URL.revokeObjectURL(pendingPdfUrl);
+                }
+                pendingPdfBlob = pdfBlob;
+                pendingPdfFileName = fileName;
+                pendingPdfUrl = URL.createObjectURL(pdfBlob);
+
+                var modal = document.getElementById('pdfPreviewModal');
+                var previewImg = document.getElementById('pdfPreviewImage');
+                var shareBtn = document.getElementById('btnSharePdf');
+
+                document.getElementById('pdfPreviewTitle').textContent = fileName;
+                previewImg.src = previewDataUrl;
+
+                var testFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+                if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+                    shareBtn.classList.remove('hidden');
+                } else {
+                    shareBtn.classList.add('hidden');
+                }
+
+                modal.classList.remove('hidden');
+            } catch (err) {
+                if (wasHidden) previewPanel.classList.add('hidden');
+                sheet.classList.remove('pdf-exporting');
+                sheet.style.transform = prevTransform;
+                sheet.style.transformOrigin = prevTransformOrigin;
+                updatePreviewScale();
+                showToast('PDF oluşturma hatası: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📄 PDF';
+            }
+        }
+
+        function triggerPdfDownload() {
+            if (!pendingPdfBlob || !pendingPdfUrl) return;
+            var link = document.createElement('a');
+            link.href = pendingPdfUrl;
+            link.download = pendingPdfFileName || 'Proforma.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('PDF indiriliyor...');
+        }
+
+        async function triggerPdfShare() {
+            if (!pendingPdfBlob) return;
+            try {
+                var file = new File([pendingPdfBlob], pendingPdfFileName || 'Proforma.pdf', { type: 'application/pdf' });
+                await navigator.share({
+                    files: [file],
+                    title: pendingPdfFileName || 'Proforma'
+                });
+            } catch (e) {
+                if (e && e.name !== 'AbortError') {
+                    triggerPdfDownload();
+                }
+            }
+        }
+
+        function closePdfPreviewModal() {
+            document.getElementById('pdfPreviewModal').classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('invoiceDateInput').valueAsDate = new Date();
+            updateThemeToggleIcon();
+            loadBranding();
+            renderItemInputs();
+            updatePreview();
+            generateNextInvoiceNo(true);
+            loadCustomers();
+            updateNetStatusUI();
+            syncOfflineQueue(true);
+
+            window.addEventListener('online', function() {
+                updateNetStatusUI();
+                syncOfflineQueue(false);
+                loadCustomers();
+            });
+            window.addEventListener('offline', function() {
+                updateNetStatusUI();
+                showToast('📴 Çevrimdışı moda geçildi — kayıtlar telefonda saklanacak');
+            });
+
+            document.getElementById('netStatusBadge').onclick = function() {
+                if (navigator.onLine) {
+                    syncOfflineQueue(false);
+                } else {
+                    showToast('İnternet bağlantısı yok — verileriniz cihazda güvende');
+                }
+            };
+
+            document.getElementById('btnThemeToggle').onclick = toggleTheme;
+            document.getElementById('btnLockApp').onclick = lockKetsAppNow;
+
+            document.getElementById('btnChangePin').onclick = function() {
+                ketsEnteredPin = '';
+                ketsPinSetupStep = 1;
+                ketsTempPin = '';
+                updateKetsPinDots();
+                document.getElementById('ketsPinTitle').textContent = 'Yeni PIN Belirle';
+                document.getElementById('ketsPinSubtitle').textContent = '4 haneli yeni şifrenizi girin';
+                var screen = document.getElementById('ketsPinScreen');
+                screen.style.display = 'flex';
+            };
+
+            document.getElementById('btnDetachEditDoc').onclick = function() {
+                setEditingDoc(null, '');
+                generateNextInvoiceNo(true);
+                showToast('Yeni belge olarak ayrıldı');
+            };
+
+            document.getElementById('mobTabForm').onclick = function() { switchMobileTab('form'); };
+            document.getElementById('mobTabPreview').onclick = function() { switchMobileTab('preview'); };
+
+            document.getElementById('btnZoomIn').onclick = function() { changePreviewZoom(0.15); };
+            document.getElementById('btnZoomOut').onclick = function() { changePreviewZoom(-0.15); };
+            document.getElementById('btnZoomReset').onclick = resetPreviewZoom;
+            window.addEventListener('resize', updatePreviewScale);
+
+            document.getElementById('btnPresetProf').onclick = function() { document.getElementById('docTitleInput').value = 'PROFORMA INVOICE'; updatePreview(); };
+            document.getElementById('btnPresetOrder').onclick = function() { document.getElementById('docTitleInput').value = 'ORDER FORM'; updatePreview(); };
+            document.getElementById('btnPresetMeet').onclick = function() { document.getElementById('docTitleInput').value = 'MEETING NOTES'; updatePreview(); };
+
+            var liveInputs = ['docTitleInput', 'currencySelect', 'invoiceNoInput', 'invoiceDateInput', 'companyAddressInput', 'customerInput', 'extraLabelInput', 'extraAmountInput', 'termOrigin', 'termDelivery', 'termPayment', 'termShipment', 'termDispatch', 'termTolerance', 'termNotes'];
+            for (var i = 0; i < liveInputs.length; i++) {
+                document.getElementById(liveInputs[i]).addEventListener('input', updatePreview);
+            }
+            document.getElementById('chkIncludeTerms').addEventListener('change', updatePreview);
+
+            document.getElementById('btnToggleCompany').onclick = function() {
+                document.getElementById('companySettingsBox').classList.toggle('hidden');
+            };
+            document.getElementById('btnResetAddress').onclick = function() {
+                document.getElementById('companyAddressInput').value = DEFAULT_COMPANY_ADDRESS;
+                localStorage.removeItem('kets_address');
                 updatePreview();
             };
-            el('btnDeleteCust').onclick = deleteSelectedCustomer;
-            el('btnSaveCust').onclick = saveCustomerToBook;
-            el('custExcelInput').onchange = handleCustomersExcelUpload;
-// ... existing code ... -->
+            document.getElementById('companyAddressInput').addEventListener('change', function() {
+                localStorage.setItem('kets_address', this.value);
+            });
+            document.getElementById('logoFileInput').onchange = function(e) {
+                var file = e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function(ev) {
+                    localStorage.setItem('kets_logo', ev.target.result);
+                    renderLogo(ev.target.result);
+                };
+                reader.readAsDataURL(file);
+            };
+            document.getElementById('btnClearLogo').onclick = function() {
+                localStorage.removeItem('kets_logo');
+                renderLogo(null);
+            };
+
+            document.getElementById('customerSelect').onchange = function() {
+                var id = this.value;
+                updateDeleteCustomerBtnVisibility();
+                for (var i = 0; i < customersList.length; i++) {
+                    if (String(customersList[i].id) === String(id)) {
+                        document.getElementById('customerInput').value = customersList[i].tam_bilgi;
+                        updatePreview();
+                        break;
+                    }
+                }
+            };
+            document.getElementById('btnDeleteCust').onclick = deleteSelectedCustomer;
+            document.getElementById('btnSaveCust').onclick = saveCustomerToBook;
+            document.getElementById('custExcelInput').onchange = function(e) { handleCustomerExcel(e.target.files[0]); e.target.value = ''; };
+
+            document.getElementById('btnAddRow').onclick = function() {
+                items.push({ quality: '', design: '', color: '', meters: '', price: '' });
+                renderItemInputs();
+                updatePreview();
+            };
+
+            document.getElementById('btnOpenPaste').onclick = function() {
+                document.getElementById('pasteTextarea').value = '';
+                document.getElementById('pasteModal').classList.remove('hidden');
+            };
+            document.getElementById('btnClosePaste').onclick = function() { document.getElementById('pasteModal').classList.add('hidden'); };
+            document.getElementById('btnCancelPaste').onclick = function() { document.getElementById('pasteModal').classList.add('hidden'); };
+            document.getElementById('itemsExcelInput').onchange = function(e) { handleItemsExcel(e.target.files[0]); e.target.value = ''; };
+            document.getElementById('btnApplyPaste').onclick = function() {
+                var parsed = parseTabularText(document.getElementById('pasteTextarea').value);
+                if (parsed.length === 0) { showToast('Geçerli satır bulunamadı.', true); return; }
+                var replace = document.getElementById('replaceExistingItems').checked;
+                if (replace || (items.length === 1 && !items[0].quality && !items[0].design && !items[0].meters)) {
+                    items = parsed;
+                } else {
+                    items = items.concat(parsed);
+                }
+                renderItemInputs();
+                updatePreview();
+                document.getElementById('pasteModal').classList.add('hidden');
+            };
+
+            document.getElementById('footerImgInput').onchange = function(e) {
+                var file = e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function(ev) {
+                    footerImgBase64 = ev.target.result;
+                    if (document.getElementById('rememberFooterImg').checked) {
+                        localStorage.setItem('kets_footer_img', footerImgBase64);
+                    }
+                    applyFooterImageUI();
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            };
+            document.getElementById('footerImgWidth').oninput = function() {
+                localStorage.setItem('kets_footer_width', this.value);
+                applyFooterImageUI();
+            };
+            document.getElementById('footerImgAlign').onchange = function() {
+                localStorage.setItem('kets_footer_align', this.value);
+                applyFooterImageUI();
+            };
+            document.getElementById('rememberFooterImg').onchange = function() {
+                if (this.checked && footerImgBase64) {
+                    localStorage.setItem('kets_footer_img', footerImgBase64);
+                } else {
+                    localStorage.removeItem('kets_footer_img');
+                }
+            };
+            document.getElementById('btnRemoveFooterImg').onclick = function() {
+                footerImgBase64 = '';
+                localStorage.removeItem('kets_footer_img');
+                applyFooterImageUI();
+            };
+
+            document.getElementById('btnSave').onclick = saveDocument;
+            document.getElementById('btnNew').onclick = function() {
+                showCustomConfirm('Yeni Belge', 'Yeni boş belge açılsın mı?', function() {
+                    resetForm();
+                });
+            };
+            document.getElementById('btnPdf').onclick = exportPDF;
+            document.getElementById('btnClosePdfPreview').onclick = closePdfPreviewModal;
+            document.getElementById('btnConfirmDownloadPdf').onclick = triggerPdfDownload;
+            document.getElementById('btnSharePdf').onclick = triggerPdfShare;
+            document.getElementById('btnHistory').onclick = openHistoryModal;
+            document.getElementById('btnCloseHistory').onclick = function() { document.getElementById('historyModal').classList.add('hidden'); };
+            document.getElementById('historySearch').oninput = function() {
+                var q = this.value.toLowerCase();
+                var filtered = historyCache.filter(function(d) {
+                    return (d.invoice_no || '').toLowerCase().indexOf(q) > -1 || (d.musteri_bilgisi || '').toLowerCase().indexOf(q) > -1;
+                });
+                renderHistoryList(filtered);
+            };
+        });
+    </script>
+</body>
+</html>
