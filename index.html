@@ -18,15 +18,15 @@
     <title>Kets Proforma & Order Form</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
-            darkMode: 'class'
-        };
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+        // Service Worker Kaydı (Tam Çevrimdışı / Uçak Modu Açılışı İçin)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('./sw.js').catch(function(err) {
+                    console.warn('Service Worker kaydı yapılamadı:', err);
+                });
+            });
+        }
 
-    <script>
         // Sayfa yüklenmeden önce kayıtlı temayı uygula
         (function initEarlyTheme() {
             var savedTheme = localStorage.getItem('kets_theme');
@@ -585,6 +585,7 @@ ercument@kets.com.tr
         var OFFLINE_CACHE_KEY = 'kets_offline_docs_v1';
         var OFFLINE_QUEUE_KEY = 'kets_offline_queue_v1';
         var OFFLINE_CUST_KEY = 'kets_offline_customers_v1';
+        var OFFLINE_CUST_QUEUE_KEY = 'kets_offline_cust_queue_v1';
         var LOCAL_META_MAP_KEY = 'kets_doc_meta_map_v1';
         var DAILY_SEQ_KEY = 'kets_daily_seq_v1';
         var KETS_PIN_KEY = 'kets_app_pin_v1';
@@ -766,6 +767,12 @@ ercument@kets.com.tr
         function setOfflineQueue(arr) {
             try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(arr || [])); } catch (e) {}
         }
+        function getOfflineCustQueue() {
+            try { return JSON.parse(localStorage.getItem(OFFLINE_CUST_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function setOfflineCustQueue(arr) {
+            try { localStorage.setItem(OFFLINE_CUST_QUEUE_KEY, JSON.stringify(arr || [])); } catch (e) {}
+        }
         function getLocalMetaMap() {
             try { return JSON.parse(localStorage.getItem(LOCAL_META_MAP_KEY) || '{}'); } catch (e) { return {}; }
         }
@@ -782,7 +789,7 @@ ercument@kets.com.tr
             var txt = document.getElementById('netStatusText');
             if (!badge || !dot || !txt) return;
 
-            var queueCount = getOfflineQueue().length;
+            var queueCount = getOfflineQueue().length + getOfflineCustQueue().length;
             var online = navigator.onLine;
 
             if (overrideState === 'syncing') {
@@ -847,7 +854,8 @@ ercument@kets.com.tr
                 return;
             }
             var q = getOfflineQueue();
-            if (q.length === 0) {
+            var cq = getOfflineCustQueue();
+            if (q.length === 0 && cq.length === 0) {
                 updateNetStatusUI();
                 return;
             }
@@ -855,7 +863,26 @@ ercument@kets.com.tr
             isSyncingNow = true;
             updateNetStatusUI('syncing');
             var remaining = [];
+            var remainingCust = [];
             var syncedCount = 0;
+
+            for (var c = 0; c < cq.length; c++) {
+                var cop = cq[c];
+                try {
+                    if (cop.type === 'insert_cust') {
+                        var cins = await supabaseClient.from('kets_musteriler').insert([cop.payload]).select();
+                        if (cins.error) throw cins.error;
+                        syncedCount++;
+                    } else if (cop.type === 'delete_cust') {
+                        var cdel = await supabaseClient.from('kets_musteriler').delete().eq('id', cop.id);
+                        if (cdel.error) throw cdel.error;
+                        syncedCount++;
+                    }
+                } catch (err) {
+                    remainingCust.push(cop);
+                }
+            }
+            setOfflineCustQueue(remainingCust);
 
             for (var i = 0; i < q.length; i++) {
                 var op = q[i];
@@ -1373,12 +1400,20 @@ ercument@kets.com.tr
             renderCustomerDropdown();
 
             if (!supabaseClient || !navigator.onLine) {
-                showToast('Müşteri cihaz rehberine kaydedildi (Çevrimdışı)');
+                var cq = getOfflineCustQueue();
+                cq.push({ type: 'insert_cust', payload: { firma_adi: firstLine, tam_bilgi: raw } });
+                setOfflineCustQueue(cq);
+                updateNetStatusUI();
+                showToast('📴 Müşteri cihaza kaydedildi (İnternet gelince eşitlenecek)');
                 return;
             }
             var res = await supabaseClient.from('kets_musteriler').insert([{ firma_adi: firstLine, tam_bilgi: raw }]).select();
             if (res.error) {
-                showToast('Bulut uyarısı: ' + res.error.message, true);
+                var cqErr = getOfflineCustQueue();
+                cqErr.push({ type: 'insert_cust', payload: { firma_adi: firstLine, tam_bilgi: raw } });
+                setOfflineCustQueue(cqErr);
+                updateNetStatusUI();
+                showToast('📴 Müşteri cihaza kaydedildi');
             } else {
                 await loadCustomers();
                 showToast('Müşteri rehbere kaydedildi!');
@@ -1398,11 +1433,20 @@ ercument@kets.com.tr
                 sel.value = '';
                 renderCustomerDropdown();
 
-                if (supabaseClient && navigator.onLine && String(targetId).indexOf('local_cust_') !== 0) {
-                    var res = await supabaseClient.from('kets_musteriler').delete().eq('id', targetId);
-                    if (res.error) {
-                        showToast('Buluttan silinemedi: ' + res.error.message, true);
-                        return;
+                if (String(targetId).indexOf('local_cust_') !== 0) {
+                    if (!supabaseClient || !navigator.onLine) {
+                        var cqDel = getOfflineCustQueue();
+                        cqDel.push({ type: 'delete_cust', id: targetId });
+                        setOfflineCustQueue(cqDel);
+                        updateNetStatusUI();
+                    } else {
+                        var res = await supabaseClient.from('kets_musteriler').delete().eq('id', targetId);
+                        if (res.error) {
+                            var cqDelErr = getOfflineCustQueue();
+                            cqDelErr.push({ type: 'delete_cust', id: targetId });
+                            setOfflineCustQueue(cqDelErr);
+                            updateNetStatusUI();
+                        }
                     }
                 }
                 showToast('Müşteri rehberden silindi');
@@ -1483,7 +1527,21 @@ ercument@kets.com.tr
                         var res = await supabaseClient.from('kets_musteriler').insert(newRecords).select();
                         if (!res.error) {
                             await loadCustomers();
+                        } else {
+                            var cqBulk = getOfflineCustQueue();
+                            for (var b = 0; b < newRecords.length; b++) {
+                                cqBulk.push({ type: 'insert_cust', payload: newRecords[b] });
+                            }
+                            setOfflineCustQueue(cqBulk);
+                            updateNetStatusUI();
                         }
+                    } else {
+                        var cqOfflineBulk = getOfflineCustQueue();
+                        for (var b2 = 0; b2 < newRecords.length; b2++) {
+                            cqOfflineBulk.push({ type: 'insert_cust', payload: newRecords[b2] });
+                        }
+                        setOfflineCustQueue(cqOfflineBulk);
+                        updateNetStatusUI();
                     }
                     showToast('✅ ' + newRecords.length + ' müşteri rehbere eklendi!');
                 } catch (err) {
